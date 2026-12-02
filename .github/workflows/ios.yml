@@ -1,7 +1,8 @@
 name: iOS IPA sin firma
 
 # Corre con cada push a main que toque app_flutter/, o a mano desde
-# Actions > "iOS IPA sin firma" > Run workflow. El .ipa queda en Artifacts.
+# Actions > "iOS IPA sin firma" > Run workflow. El .ipa queda en Releases
+# (ios-latest), descarga directa sin zip.
 
 on:
   push:
@@ -15,6 +16,10 @@ on:
 concurrency:
   group: ios-${{ github.ref }}
   cancel-in-progress: true
+
+# Permiso para crear el Release con el .ipa.
+permissions:
+  contents: write
 
 jobs:
   build-ios:
@@ -66,3 +71,17 @@ jobs:
           name: MiGaraje-unsigned-ipa
           path: app_flutter/build/ios/ipa/MiGaraje-unsigned.ipa
           retention-days: 30
+
+      # Los Artifacts siempre se bajan en .zip; el Release da el .ipa directo:
+      # https://github.com/<repo>/releases/download/ios-latest/MiGaraje-unsigned.ipa
+      - name: Publicar IPA en Releases (ios-latest)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          gh release delete ios-latest --cleanup-tag --yes || true
+          gh release create ios-latest build/ios/ipa/MiGaraje-unsigned.ipa \
+            --target "$GITHUB_SHA" \
+            --prerelease \
+            --title "Mi Garaje iOS (último build)" \
+            --notes "IPA sin firma del commit ${GITHUB_SHA::7}. Instálalo con Sideloadly o AltStore."
