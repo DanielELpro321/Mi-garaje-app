@@ -12,11 +12,6 @@ on:
       - '.github/workflows/ios.yml'
   workflow_dispatch:
 
-# Si llega otro push mientras compila, se cancela el build viejo.
-concurrency:
-  group: ios-${{ github.ref }}
-  cancel-in-progress: true
-
 # Permiso para crear el Release con el .ipa.
 permissions:
   contents: write
