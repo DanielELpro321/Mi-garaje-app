@@ -51,3 +51,8 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    // Reconocimiento de texto (modelo latino incluido en el APK, funciona sin internet).
+    implementation("com.google.mlkit:text-recognition:16.0.1")
+}

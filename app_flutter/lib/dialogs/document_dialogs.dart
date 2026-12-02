@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../models/models.dart';
+import '../data/image_storage.dart';
+import '../services/document_parser.dart';
 import '../services/image_picking.dart';
+import '../services/text_recognition.dart';
 import '../theme/app_colors.dart';
 import '../ui/app_actions.dart';
 import '../utils/formatters.dart';
@@ -59,6 +62,7 @@ extension DocumentFlows on AppActions {
         picks: picks,
         kind: kind ?? existing?.name,
         existing: existing,
+        vehiclePlate: vehicle.plate,
       ),
     );
     if (result != null) {
@@ -150,6 +154,7 @@ class DocumentFormDialog extends StatefulWidget {
     required this.picks,
     this.kind,
     this.existing,
+    this.vehiclePlate = '',
   });
 
   final AppActions actions;
@@ -158,6 +163,9 @@ class DocumentFormDialog extends StatefulWidget {
   /// Nombre fijo (SOAT, Tecnomecánica). Si es `null` se puede escribir.
   final String? kind;
   final VehicleDocument? existing;
+
+  /// Placa de la moto, para avisar si la del documento no coincide.
+  final String vehiclePlate;
 
   @override
   State<DocumentFormDialog> createState() => _DocumentFormDialogState();
@@ -176,6 +184,15 @@ class _DocumentFormDialogState extends State<DocumentFormDialog> {
       DateTime.now().add(const Duration(days: 365));
   late String? _imagePath = widget.existing?.imagePath;
   bool _busy = false;
+  bool _reading = false;
+
+  /// Resultado de leer la foto, para mostrarlo bajo la imagen.
+  String? _scanNote;
+  bool _scanOk = false;
+
+  /// Último texto de detalles puesto automáticamente (para no pisar lo que
+  /// el usuario escribió a mano).
+  String? _autoDetails;
 
   @override
   void dispose() {
@@ -200,6 +217,46 @@ class _DocumentFormDialogState extends State<DocumentFormDialog> {
         widget.picks.add(path);
         _imagePath = path;
       }
+    });
+    if (path != null) await _readPhoto(path);
+  }
+
+  /// Lee la foto y rellena la fecha de vencimiento y los detalles.
+  Future<void> _readPhoto(String stored) async {
+    final file = ImageStorage.fileFor(stored);
+    if (file == null) return;
+    setState(() {
+      _reading = true;
+      _scanNote = null;
+    });
+    final text = await TextRecognition.recognize(file.path);
+    if (!mounted) return;
+    final scan = text == null ? null : parseDocumentText(text);
+    setState(() {
+      _reading = false;
+      if (scan == null) {
+        _scanOk = false;
+        _scanNote = 'No se pudo leer la foto. Ingresa la fecha de vencimiento manualmente.';
+        return;
+      }
+      if (scan.expiry != null) _expiry = scan.expiry!;
+      final current = _details.text.trim();
+      if (scan.details.isNotEmpty &&
+          (current.isEmpty || current == _autoDetails)) {
+        _details.text = scan.details;
+        _autoDetails = scan.details;
+      }
+      final notes = <String>[
+        scan.expiry != null
+            ? 'Fecha leída de la foto: ${dateLabel(dateIso(scan.expiry!))}. Revísala antes de guardar.'
+            : 'No se encontró la fecha de vencimiento en la foto. Ingrésala manualmente.',
+        if (scan.plate != null &&
+            widget.vehiclePlate.isNotEmpty &&
+            !samePlate(scan.plate!, widget.vehiclePlate))
+          'Ojo: la placa del documento (${scan.plate}) no coincide con la de tu moto (${widget.vehiclePlate}).',
+      ];
+      _scanOk = scan.expiry != null && notes.length == 1;
+      _scanNote = notes.join('\n');
     });
   }
 
@@ -229,6 +286,30 @@ class _DocumentFormDialogState extends State<DocumentFormDialog> {
       children: [
         if (widget.kind == null)
           AppTextField(_name, 'Nombre (SOAT, tecnomecánica...)'),
+        ImagePickerRow(
+          path: _imagePath,
+          busy: _busy || _reading,
+          busyText: _reading ? 'Leyendo el documento...' : null,
+          title: 'Foto del documento',
+          emptyHint: 'Tómale foto y se leen la fecha y los datos.',
+          onPick: _pick,
+          onClear: () => setState(() {
+            _imagePath = null;
+            _scanNote = null;
+          }),
+        ),
+        if (_scanNote != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(
+              _scanNote!,
+              style: TextStyle(
+                color: _scanOk ? AppColors.green : AppColors.orange,
+                fontSize: 12,
+              ),
+            ),
+          ),
+        const SizedBox(height: 4),
         DateField(
           key: const ValueKey('document-expiry'),
           label: 'Fecha de vencimiento',
@@ -247,24 +328,15 @@ class _DocumentFormDialogState extends State<DocumentFormDialog> {
             hintText: 'Aseguradora, número de póliza, CDA...',
           ),
         ),
-        const SizedBox(height: 12),
-        ImagePickerRow(
-          path: _imagePath,
-          busy: _busy,
-          title: 'Foto del documento',
-          emptyHint: 'Opcional. Galería, cámara o archivos.',
-          onPick: _pick,
-          onClear: () => setState(() => _imagePath = null),
-        ),
       ],
     ),
     actions: [
       TextButton(
-        onPressed: _busy ? null : () => Navigator.pop(context),
+        onPressed: _busy || _reading ? null : () => Navigator.pop(context),
         child: const Text('Cancelar'),
       ),
       FilledButton(
-        onPressed: _busy ? null : _save,
+        onPressed: _busy || _reading ? null : _save,
         child: const Text('Guardar'),
       ),
     ],

@@ -147,10 +147,10 @@ class _GarageAppState extends State<GarageApp> {
         ),
       ],
     ),
-    floatingActionButton: Padding(
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.paddingOf(context).bottom + 44,
-      ),
+    // Scaffold ya ubica el botón encima de la barra inferior; sin margen
+    // extra queda justo sobre ella.
+    floatingActionButton: Transform.translate(
+      offset: const Offset(0, 8),
       child: switch (_tab) {
         2 => LiquidFab(
           icon: Icons.mic_rounded,

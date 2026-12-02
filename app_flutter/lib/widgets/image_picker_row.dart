@@ -14,6 +14,7 @@ class ImagePickerRow extends StatelessWidget {
     required this.onPick,
     required this.onClear,
     this.busy = false,
+    this.busyText,
   });
 
   final String? path;
@@ -22,6 +23,7 @@ class ImagePickerRow extends StatelessWidget {
   final VoidCallback onPick;
   final VoidCallback onClear;
   final bool busy;
+  final String? busyText;
 
   @override
   Widget build(BuildContext context) => Glass(
@@ -70,7 +72,7 @@ class ImagePickerRow extends StatelessWidget {
               const SizedBox(height: 2),
               Text(
                 busy
-                    ? 'Procesando imagen...'
+                    ? busyText ?? 'Procesando imagen...'
                     : path == null
                     ? emptyHint
                     : 'Imagen seleccionada',
