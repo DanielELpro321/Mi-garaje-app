@@ -410,7 +410,6 @@ double? _parseVoiceAmount(String value) {
   return null;
 }
 
-
 int? _extractInterval(String normalized) {
   final match = RegExp(
     r'\bcada\s+(\d+(?:[.,]\s?\d{3})*|\d+)\s*(?:mil\s+)?(?:km|kilometros?)\b',

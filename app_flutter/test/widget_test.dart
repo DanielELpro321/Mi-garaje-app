@@ -1,9 +1,19 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mi_garaje/data/image_storage.dart';
 import 'package:mi_garaje/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  // path_provider hace I/O real que no avanza dentro de testWidgets.
+  setUpAll(
+    () => ImageStorage.debugSetDirectory(
+      Directory.systemTemp.createTempSync('mi_garaje_test').path,
+    ),
+  );
+
   testWidgets('empty garage shows onboarding and section navigation', (
     tester,
   ) async {

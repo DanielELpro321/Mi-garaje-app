@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mi_garaje/maintenance_voice.dart';
+import 'package:mi_garaje/services/maintenance_voice.dart';
 
 void main() {
   group('parseMaintenanceVoiceText', () {

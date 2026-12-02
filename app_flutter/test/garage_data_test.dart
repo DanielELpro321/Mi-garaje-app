@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mi_garaje/main.dart';
+import 'package:mi_garaje/models/models.dart';
 
 void main() {
   test('GarageData conserva registros al serializar y restaurar JSON', () {
