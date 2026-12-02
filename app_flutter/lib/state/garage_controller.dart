@@ -331,6 +331,24 @@ class GarageController extends ChangeNotifier {
     await _commit();
   }
 
+  Future<void> setDailyReminders(bool value) async {
+    data.dailyReminders = value;
+    await _commit();
+  }
+
+  /// Cambia la hora del recordatorio de la mañana o de la tarde.
+  Future<void> setReminderTime({
+    required bool morning,
+    required int minutes,
+  }) async {
+    if (morning) {
+      data.morningReminder = minutes;
+    } else {
+      data.eveningReminder = minutes;
+    }
+    await _commit();
+  }
+
   /// Reemplaza todos los datos (restaurar respaldo).
   Future<void> replaceAll(GarageData next) async {
     data = next;

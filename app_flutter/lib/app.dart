@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'dialogs/fuel_dialog.dart';
 import 'dialogs/maintenance_dialog.dart';
@@ -8,6 +9,7 @@ import 'screens/garage_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/maintenance_screen.dart';
 import 'screens/profile_screen.dart';
+import 'services/daily_reminders.dart';
 import 'state/garage_controller.dart';
 import 'theme/app_colors.dart';
 import 'theme/app_theme.dart';
@@ -45,10 +47,15 @@ class _GarageAppState extends State<GarageApp> {
     (Icons.person_rounded, 'Perfil'),
   ];
 
+  /// Última configuración de recordatorios programada.
+  (bool, int, int)? _scheduledReminders;
+
   @override
   void initState() {
     super.initState();
     _controller.load().then((_) {
+      _syncReminders(askPermission: true);
+      _controller.addListener(_syncReminders);
       final notice = _controller.loadNotice;
       if (notice == null || !mounted) return;
       _controller.loadNotice = null;
@@ -58,8 +65,24 @@ class _GarageAppState extends State<GarageApp> {
     });
   }
 
+  /// Programa los recordatorios diarios si cambió su configuración (también
+  /// al restaurar un respaldo).
+  void _syncReminders({bool askPermission = false}) {
+    final d = _controller.data;
+    final wanted = (d.dailyReminders, d.morningReminder, d.eveningReminder);
+    if (wanted == _scheduledReminders) return;
+    _scheduledReminders = wanted;
+    DailyReminders.apply(
+      enabled: wanted.$1,
+      morningMinutes: wanted.$2,
+      eveningMinutes: wanted.$3,
+      askPermission: askPermission || wanted.$1,
+    );
+  }
+
   @override
   void dispose() {
+    _controller.removeListener(_syncReminders);
     if (widget.controller == null) _controller.dispose();
     super.dispose();
   }
@@ -69,6 +92,10 @@ class _GarageAppState extends State<GarageApp> {
     navigatorKey: _navigatorKey,
     title: 'Mi Garaje',
     debugShowCheckedModeBanner: false,
+    // Selectores de fecha y hora en español ("Aceptar", "Cancelar").
+    locale: const Locale('es', 'CO'),
+    supportedLocales: const [Locale('es', 'CO'), Locale('es')],
+    localizationsDelegates: GlobalMaterialLocalizations.delegates,
     theme: _theme,
     builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
       value: appSystemOverlay,

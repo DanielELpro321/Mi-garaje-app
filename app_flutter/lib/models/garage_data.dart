@@ -27,6 +27,14 @@ class GarageData {
   /// Muestra avisos de vencimientos en Inicio.
   bool reminders = true;
 
+  /// Notificación diaria (mañana y tarde) para registrar lo que se le hizo
+  /// a la moto. Las horas van en minutos desde medianoche.
+  static const defaultMorningReminder = 8 * 60;
+  static const defaultEveningReminder = 18 * 60;
+  bool dailyReminders = true;
+  int morningReminder = defaultMorningReminder;
+  int eveningReminder = defaultEveningReminder;
+
   /// Todas las rutas de imagen guardadas (moto, documentos y avatar).
   Iterable<String> get imagePaths sync* {
     for (final v in vehicles) {
@@ -52,7 +60,15 @@ class GarageData {
     'pricePerGallon': pricePerGallon,
     'notifications': notifications,
     'reminders': reminders,
+    'dailyReminders': dailyReminders,
+    'morningReminder': morningReminder,
+    'eveningReminder': eveningReminder,
   };
+
+  static int _minutes(Object? raw, int fallback) {
+    final value = (raw as num?)?.toInt();
+    return value == null || value < 0 || value >= 24 * 60 ? fallback : value;
+  }
 
   static List<T> _list<T>(
     Object? raw,
@@ -75,5 +91,14 @@ class GarageData {
     ..pricePerGallon =
         (json['pricePerGallon'] as num?)?.toDouble() ?? defaultPricePerGallon
     ..notifications = json['notifications'] as bool? ?? true
-    ..reminders = json['reminders'] as bool? ?? true;
+    ..reminders = json['reminders'] as bool? ?? true
+    ..dailyReminders = json['dailyReminders'] as bool? ?? true
+    ..morningReminder = _minutes(
+      json['morningReminder'],
+      defaultMorningReminder,
+    )
+    ..eveningReminder = _minutes(
+      json['eveningReminder'],
+      defaultEveningReminder,
+    );
 }

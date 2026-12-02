@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../dialogs/profile_dialogs.dart';
+import '../services/daily_reminders.dart';
 import '../theme/app_colors.dart';
 import '../ui/app_actions.dart';
 import '../utils/formatters.dart';
@@ -12,6 +13,42 @@ class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key, required this.actions});
 
   final AppActions actions;
+
+  Future<void> _toggleDailyReminders(bool value) async {
+    if (value && !await DailyReminders.requestPermission()) {
+      actions.message(
+        'Activa las notificaciones de Mi Garaje en los ajustes del teléfono para recibir los recordatorios.',
+        isError: true,
+      );
+    }
+    await actions.run(
+      () => actions.controller.setDailyReminders(value),
+      success: value
+          ? 'Recordatorios diarios activados'
+          : 'Recordatorios diarios desactivados',
+    );
+  }
+
+  Future<void> _pickTime(BuildContext context, {required bool morning}) async {
+    final data = actions.controller.data;
+    final current = morning ? data.morningReminder : data.eveningReminder;
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: current ~/ 60, minute: current % 60),
+      helpText: morning
+          ? 'Recordatorio de la mañana'
+          : 'Recordatorio de la tarde',
+    );
+    if (picked == null) return;
+    await actions.run(
+      () => actions.controller.setReminderTime(
+        morning: morning,
+        minutes: picked.hour * 60 + picked.minute,
+      ),
+      success:
+          'Te recordaremos a las ${reminderTimeLabel(picked.hour * 60 + picked.minute)}',
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -84,6 +121,42 @@ class ProfileScreen extends StatelessWidget {
                 ),
                 activeThumbColor: AppColors.red,
               ),
+              divider,
+              SwitchListTile(
+                key: const ValueKey('daily-reminders'),
+                value: data.dailyReminders,
+                onChanged: (v) => _toggleDailyReminders(v),
+                title: const Text('Recordatorio diario'),
+                subtitle: const Text(
+                  'Una notificación en la mañana y otra en la tarde para anotar tanqueadas, mantenimientos o reparaciones.',
+                  style: TextStyle(color: AppColors.muted, fontSize: 11),
+                ),
+                activeThumbColor: AppColors.red,
+              ),
+              if (data.dailyReminders) ...[
+                ListTile(
+                  key: const ValueKey('morning-reminder'),
+                  contentPadding: const EdgeInsets.only(left: 32, right: 16),
+                  leading: const Icon(
+                    Icons.wb_sunny_outlined,
+                    color: AppColors.orange,
+                  ),
+                  title: const Text('Mañana'),
+                  trailing: Text(reminderTimeLabel(data.morningReminder)),
+                  onTap: () => _pickTime(context, morning: true),
+                ),
+                ListTile(
+                  key: const ValueKey('evening-reminder'),
+                  contentPadding: const EdgeInsets.only(left: 32, right: 16),
+                  leading: const Icon(
+                    Icons.nights_stay_outlined,
+                    color: AppColors.muted,
+                  ),
+                  title: const Text('Tarde'),
+                  trailing: Text(reminderTimeLabel(data.eveningReminder)),
+                  onTap: () => _pickTime(context, morning: false),
+                ),
+              ],
               divider,
               ListTile(
                 title: const Text('Precio del galón'),

@@ -59,7 +59,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('document-expiry')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('$day'));
-    await tester.tap(find.text('OK'));
+    await tester.tap(find.text('ACEPTAR'));
     await tester.pumpAndSettle();
 
     final label =
