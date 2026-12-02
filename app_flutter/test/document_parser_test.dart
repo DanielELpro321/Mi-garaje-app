@@ -67,4 +67,49 @@ FECHA DE VENCIMIENTO: 20/01/2027
     expect(samePlate('abc 12d', 'ABC-12D'), isTrue);
     expect(samePlate('ABC12D', 'ABC12E'), isFalse);
   });
+
+  test('SOAT Seguros Mundial con casillas AÑO MES DÍA', () {
+    // Orden aproximado en que ML Kit devuelve los bloques de esta póliza.
+    const text = '''
+SOAT
+PÓLIZA DE SEGURO DE DAÑOS CORPORALES CAUSADOS A LAS PERSONAS EN ACCIDENTES DE TRÁNSITO
+FECHA DE EXPEDICIÓN
+AÑO MES DÍA
+2026 9 25
+VIGENCIA
+DESDE
+LAS 00
+HORAS
+DEL
+AÑO MES DÍA
+2026 9 26
+HASTA
+LAS 23:59
+HORAS
+DEL
+AÑO MES DÍA
+2027 9 25
+ASEGURADORA
+seguros
+mundial
+No. DE PÓLIZA
+98573770 -
+618027128
+PLACA No.
+ZRK16D
+CLASE DE VEHÍCULO
+MOTOCICLETA
+MODELO
+2016
+Digitally signed by COMPAÑIA
+MUNDIAL DE SEGUROS S.A.
+Date: 2026.09.25 10:04:57 -05:00
+''';
+    final scan = parseDocumentText(text, now: now);
+    expect(scan.expiry, DateTime(2027, 9, 25));
+    expect(scan.start, DateTime(2026, 9, 26));
+    expect(scan.insurer, 'Seguros Mundial');
+    expect(scan.plate, 'ZRK16D');
+    expect(scan.policy, '98573770');
+  });
 }

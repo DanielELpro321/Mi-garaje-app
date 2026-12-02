@@ -1,6 +1,7 @@
 package com.migaraje.mi_garaje
 
 import android.net.Uri
+import android.util.Log
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
@@ -31,9 +32,13 @@ class MainActivity : FlutterActivity() {
                     val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
                     recognizer.process(image)
                         .addOnSuccessListener { text -> result.success(text.text) }
-                        .addOnFailureListener { e -> result.error("ocr_failed", e.message, null) }
+                        .addOnFailureListener { e ->
+                            Log.e(TAG, "Fallo al leer texto", e)
+                            result.error("ocr_failed", e.message, null)
+                        }
                         .addOnCompleteListener { recognizer.close() }
                 } catch (e: Exception) {
+                    Log.e(TAG, "Fallo al leer texto", e)
                     result.error("ocr_failed", e.message, null)
                 }
             }
@@ -41,5 +46,6 @@ class MainActivity : FlutterActivity() {
 
     companion object {
         private const val CHANNEL = "mi_garaje/text_recognition"
+        private const val TAG = "MiGarajeOCR"
     }
 }

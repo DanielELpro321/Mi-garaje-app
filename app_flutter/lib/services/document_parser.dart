@@ -265,7 +265,9 @@ String? _findPolicy(String text) {
 
 String? _findInsurer(String text) {
   for (final entry in _insurers.entries) {
-    if (RegExp('\\b${entry.key}\\b').hasMatch(text)) return entry.value;
+    // El OCR puede partir el nombre en varias líneas ("SEGUROS\nMUNDIAL").
+    final pattern = entry.key.split(' ').join(r'\s+');
+    if (RegExp('\\b$pattern\\b').hasMatch(text)) return entry.value;
   }
   return null;
 }
