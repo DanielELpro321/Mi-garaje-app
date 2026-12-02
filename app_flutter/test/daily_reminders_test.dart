@@ -1,3 +1,6 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mi_garaje/models/models.dart';
 import 'package:mi_garaje/services/daily_reminders.dart';
@@ -36,6 +39,54 @@ void main() {
       DailyReminders.nextAt(8 * 60, now),
       tz.TZDateTime(bogota, 2027, 1, 1, 8),
     );
+  });
+
+  group('iPhone', () {
+    const channel = MethodChannel('dexterous.com/flutter/local_notifications');
+    final calls = <String>[];
+
+    setUp(() {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      IOSFlutterLocalNotificationsPlugin.registerWith();
+      DailyReminders.debugReset();
+      calls.clear();
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, (call) async {
+            calls.add(call.method);
+            return switch (call.method) {
+              // iOS responde `false` al inicializar si aún no hay permiso.
+              'initialize' => false,
+              'requestPermissions' => true,
+              _ => null,
+            };
+          });
+    });
+
+    tearDown(() {
+      debugDefaultTargetPlatformOverride = null;
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, null);
+    });
+
+    test(
+      'pide el permiso aunque initialize devuelva false (regresión)',
+      () async {
+        expect(await DailyReminders.requestPermission(), isTrue);
+        expect(calls, containsAllInOrder(['initialize', 'requestPermissions']));
+      },
+    );
+
+    test('programa los dos recordatorios', () async {
+      await DailyReminders.apply(
+        enabled: true,
+        morningMinutes: 8 * 60,
+        eveningMinutes: 18 * 60,
+        askPermission: true,
+      );
+      expect(calls, contains('requestPermissions'));
+      expect(calls.where((m) => m == 'zonedSchedule'), hasLength(2));
+    });
   });
 
   test(

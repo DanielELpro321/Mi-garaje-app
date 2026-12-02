@@ -38,14 +38,18 @@ abstract final class DailyReminders {
 
   static Future<bool> _init() => _ready ??= _doInit();
 
+  @visibleForTesting
+  static void debugReset() => _ready = null;
+
   static Future<bool> _doInit() async {
     try {
       tzdata.initializeTimeZones();
       await _setLocalTimezone();
-      final ok = await _plugin.initialize(
+      // En iOS devuelve `false` cuando aún no hay permiso (no pedimos nada
+      // aquí); eso no es un fallo, el permiso se pide en [requestPermission].
+      await _plugin.initialize(
         settings: const InitializationSettings(
           android: AndroidInitializationSettings('ic_stat_moto'),
-          // El permiso se pide aparte, cuando el recordatorio está activo.
           iOS: DarwinInitializationSettings(
             requestAlertPermission: false,
             requestBadgePermission: false,
@@ -53,7 +57,7 @@ abstract final class DailyReminders {
           ),
         ),
       );
-      return ok ?? true;
+      return true;
     } on MissingPluginException {
       return false; // tests o plataforma sin soporte
     } catch (e, s) {
