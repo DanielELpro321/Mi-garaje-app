@@ -1,5 +1,8 @@
 name: iOS IPA sin firma
 
+# Corre con cada push a main que toque app_flutter/, o a mano desde
+# Actions > "iOS IPA sin firma" > Run workflow. El .ipa queda en Artifacts.
+
 on:
   push:
     branches: [main]
