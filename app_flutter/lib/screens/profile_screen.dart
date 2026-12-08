@@ -55,12 +55,12 @@ class ProfileScreen extends StatelessWidget {
     value: value,
     onChanged: onChanged,
     activeTrackColor: AppColors.accent,
-    inactiveTrackColor: Colors.white.withValues(alpha: .14),
+    inactiveTrackColor: AppColors.ink.withValues(alpha: .14),
   );
 
   Widget _value(String text) => Text(
     text,
-    style: const TextStyle(
+    style: TextStyle(
       color: AppColors.muted,
       fontSize: 15,
       fontFeatures: tabular,
@@ -115,7 +115,7 @@ class ProfileScreen extends StatelessWidget {
               Text(
                 data.owner.isEmpty ? 'Motociclista' : data.owner,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontWeight: FontWeight.w700,
                   fontSize: 24,
                   letterSpacing: -.6,
@@ -126,7 +126,7 @@ class ProfileScreen extends StatelessWidget {
               Text(
                 details.isEmpty ? 'Configura tu ciudad' : details.join('  ·  '),
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.muted, fontSize: 14),
+                style: TextStyle(color: AppColors.muted, fontSize: 14),
               ),
               const SizedBox(height: 18),
               OutlinedButton.icon(
@@ -142,12 +142,19 @@ class ProfileScreen extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 28),
+        const SectionTitle('Apariencia'),
+        const SizedBox(height: 12),
+        _AppearancePicker(
+          value: data.themeMode,
+          onChanged: (mode) => actions.run(() => c.setThemeMode(mode)),
+        ),
+        const SizedBox(height: 28),
         const SectionTitle('Preferencias'),
         const SizedBox(height: 12),
         GroupedList(
           children: [
             GlassRow(
-              leading: const IconBadge(
+              leading: IconBadge(
                 Icons.notifications_active_outlined,
                 color: AppColors.orange,
               ),
@@ -160,10 +167,7 @@ class ProfileScreen extends StatelessWidget {
             ),
             GlassRow(
               key: const ValueKey('daily-reminders'),
-              leading: const IconBadge(
-                Icons.alarm_rounded,
-                color: AppColors.accent,
-              ),
+              leading: IconBadge(Icons.alarm_rounded, color: AppColors.accent),
               title: 'Recordatorio diario',
               subtitle: 'Mañana y tarde, para anotar lo que hiciste',
               trailing: _switch(data.dailyReminders, _toggleDailyReminders),
@@ -193,7 +197,7 @@ class ProfileScreen extends StatelessWidget {
               ),
             ],
             GlassRow(
-              leading: const IconBadge(
+              leading: IconBadge(
                 Icons.water_drop_outlined,
                 color: AppColors.cyan,
               ),
@@ -210,7 +214,7 @@ class ProfileScreen extends StatelessWidget {
         GroupedList(
           children: [
             GlassRow(
-              leading: const IconBadge(
+              leading: IconBadge(
                 Icons.ios_share_rounded,
                 color: AppColors.green,
               ),
@@ -220,7 +224,7 @@ class ProfileScreen extends StatelessWidget {
               onTap: actions.exportBackup,
             ),
             GlassRow(
-              leading: const IconBadge(
+              leading: IconBadge(
                 Icons.settings_backup_restore_rounded,
                 color: AppColors.accent,
               ),
@@ -230,7 +234,7 @@ class ProfileScreen extends StatelessWidget {
               onTap: actions.importBackup,
             ),
             GlassRow(
-              leading: const IconBadge(
+              leading: IconBadge(
                 Icons.bug_report_outlined,
                 color: AppColors.muted,
               ),
@@ -241,13 +245,17 @@ class ProfileScreen extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 20),
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 12),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.lock_outline_rounded, size: 15, color: AppColors.faint),
-              SizedBox(width: 8),
+              Icon(
+                Icons.lock_outline_rounded,
+                size: 15,
+                color: AppColors.faint,
+              ),
+              const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   'Tus datos se guardan solo en este dispositivo. Exporta un respaldo antes de cambiar de teléfono o reinstalar.',
@@ -264,4 +272,120 @@ class ProfileScreen extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Selector de tema: tres tarjetas con una mini vista previa.
+class _AppearancePicker extends StatelessWidget {
+  const _AppearancePicker({required this.value, required this.onChanged});
+
+  final String value;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      for (final (mode, label, icon) in const [
+        ('system', 'Automático', Icons.brightness_auto_rounded),
+        ('light', 'Claro', Icons.light_mode_rounded),
+        ('dark', 'Oscuro', Icons.dark_mode_rounded),
+      ]) ...[
+        if (mode != 'system') const SizedBox(width: 10),
+        Expanded(
+          child: Panel(
+            key: ValueKey('theme-$mode'),
+            onTap: () => onChanged(mode),
+            radius: 22,
+            padding: const EdgeInsets.fromLTRB(10, 12, 10, 12),
+            rimColor: mode == value ? AppColors.accent : null,
+            glow: mode == value ? AppColors.accent : null,
+            child: Column(
+              children: [
+                _ThemePreview(mode),
+                const SizedBox(height: 10),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      icon,
+                      size: 14,
+                      color: mode == value ? AppColors.accent : AppColors.muted,
+                    ),
+                    const SizedBox(width: 5),
+                    Flexible(
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: mode == value
+                              ? FontWeight.w600
+                              : FontWeight.w500,
+                          color: mode == value
+                              ? AppColors.text
+                              : AppColors.muted,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    ],
+  );
+}
+
+class _ThemePreview extends StatelessWidget {
+  const _ThemePreview(this.mode);
+
+  final String mode;
+
+  Widget _half(bool dark) => Expanded(
+    child: ColoredBox(
+      color: dark ? Colors.black : const Color(0xFFF2F3F7),
+      child: Padding(
+        padding: const EdgeInsets.all(6),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              height: 14,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(5),
+                color: dark ? const Color(0xFF1C1D22) : Colors.white,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Container(
+              height: 5,
+              width: 22,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(3),
+                color: const Color(0xFF4D7CFF),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) => Container(
+    height: 46,
+    clipBehavior: Clip.antiAlias,
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(10),
+      border: Border.all(color: AppColors.line),
+    ),
+    child: Row(
+      children: [
+        if (mode != 'dark') _half(false),
+        if (mode != 'light') _half(true),
+      ],
+    ),
+  );
 }

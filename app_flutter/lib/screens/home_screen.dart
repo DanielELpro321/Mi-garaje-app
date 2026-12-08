@@ -58,7 +58,7 @@ class HomeScreen extends StatelessWidget {
       const SizedBox(height: 12),
       Row(
         children: [
-          for (final kind in const ['SOAT', 'Tecnomecánica']) ...[
+          for (final kind in ['SOAT', 'Tecnomecánica']) ...[
             if (kind != 'SOAT') const SizedBox(width: 12),
             Expanded(
               child: DocumentCard(
@@ -88,11 +88,7 @@ class HomeScreen extends StatelessWidget {
             primary: true,
           ),
           _QuickAction(Icons.build_rounded, 'Servicio', actions.addService),
-          _QuickAction(
-            Icons.receipt_long_rounded,
-            'Gasto',
-            actions.addExpense,
-          ),
+          _QuickAction(Icons.receipt_long_rounded, 'Gasto', actions.addExpense),
           _QuickAction(
             Icons.description_rounded,
             'Documento',
@@ -127,11 +123,7 @@ class HomeScreen extends StatelessWidget {
           ),
           const SizedBox(width: 10),
           Expanded(
-            child: MetricTile(
-              'Consumo',
-              consumption,
-              icon: Icons.eco_outlined,
-            ),
+            child: MetricTile('Consumo', consumption, icon: Icons.eco_outlined),
           ),
         ],
       ),
@@ -158,10 +150,7 @@ class HomeScreen extends StatelessWidget {
       const SectionTitle('Actividad reciente'),
       const SizedBox(height: 12),
       if (activity.isEmpty)
-        const EmptyCard(
-          'Sin movimientos todavía',
-          icon: Icons.timeline_rounded,
-        )
+        const EmptyCard('Sin movimientos todavía', icon: Icons.timeline_rounded)
       else
         GroupedList(children: [for (final e in activity.take(3)) FuelRow(e)]),
     ];
@@ -218,7 +207,7 @@ class _QuickAction extends StatelessWidget {
           Glass(
             radius: 24,
             tint: primary ? AppColors.accent : Colors.white,
-            opacity: primary ? .38 : .055,
+            opacity: primary ? (AppColors.isDark ? .38 : .95) : .055,
             highlight: primary ? .14 : .06,
             borderAlpha: primary ? .26 : .16,
             glow: primary ? AppColors.accent : null,
@@ -237,7 +226,7 @@ class _QuickAction extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.muted,
               fontSize: 12,
               fontWeight: FontWeight.w500,

@@ -176,7 +176,7 @@ class _FuelVoiceDialogState extends State<FuelVoiceDialog>
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(
                   _formError!,
-                  style: const TextStyle(color: AppColors.red, fontSize: 12),
+                  style: TextStyle(color: AppColors.red, fontSize: 12),
                 ),
               ),
           ],

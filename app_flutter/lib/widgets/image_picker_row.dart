@@ -51,10 +51,7 @@ class ImagePickerRow extends StatelessWidget {
                   path,
                   fit: BoxFit.cover,
                   cacheWidth: 200,
-                  fallback: const Icon(
-                    Icons.image_outlined,
-                    color: AppColors.muted,
-                  ),
+                  fallback: Icon(Icons.image_outlined, color: AppColors.muted),
                 ),
         ),
         const SizedBox(width: 12),
@@ -76,7 +73,7 @@ class ImagePickerRow extends StatelessWidget {
                     : path == null
                     ? emptyHint
                     : 'Imagen seleccionada',
-                style: const TextStyle(color: AppColors.muted, fontSize: 10),
+                style: TextStyle(color: AppColors.muted, fontSize: 10),
               ),
             ],
           ),
@@ -84,13 +81,13 @@ class ImagePickerRow extends StatelessWidget {
         IconButton(
           tooltip: 'Elegir imagen',
           onPressed: busy ? null : onPick,
-          icon: const Icon(Icons.upload_file_rounded, color: AppColors.accentBright),
+          icon: Icon(Icons.upload_file_rounded, color: AppColors.accentBright),
         ),
         if (path != null && !busy)
           IconButton(
             tooltip: 'Quitar imagen',
             onPressed: onClear,
-            icon: const Icon(Icons.close_rounded, color: AppColors.muted),
+            icon: Icon(Icons.close_rounded, color: AppColors.muted),
           ),
       ],
     ),

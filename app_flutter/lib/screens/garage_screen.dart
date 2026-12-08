@@ -64,7 +64,8 @@ class GarageScreen extends StatelessWidget {
           else
             GroupedList(
               children: [
-                for (final d in docs) DocumentRow(document: d, actions: actions),
+                for (final d in docs)
+                  DocumentRow(document: d, actions: actions),
               ],
             ),
         ],
@@ -122,7 +123,7 @@ class _VehicleCard extends StatelessWidget {
                       vehicle.brand.toUpperCase(),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.muted,
                         fontSize: 11,
                         letterSpacing: 1.6,
@@ -132,7 +133,7 @@ class _VehicleCard extends StatelessWidget {
                   ),
                   if (selected) ...[
                     const SizedBox(width: 8),
-                    const StatusDot(AppColors.accentBright, size: 6),
+                    StatusDot(AppColors.accentBright, size: 6),
                   ],
                 ],
               ),
@@ -141,7 +142,7 @@ class _VehicleCard extends StatelessWidget {
                 vehicle.model,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w600,
                   letterSpacing: -.5,
@@ -157,7 +158,7 @@ class _VehicleCard extends StatelessWidget {
                 ].join('  ·  '),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.muted,
                   fontSize: 12.5,
                   fontFeatures: tabular,

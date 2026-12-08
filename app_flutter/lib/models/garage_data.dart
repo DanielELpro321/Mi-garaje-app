@@ -32,6 +32,9 @@ class GarageData {
   static const defaultMorningReminder = 8 * 60;
   static const defaultEveningReminder = 18 * 60;
   bool dailyReminders = true;
+
+  /// Apariencia: `system` (automático), `light` o `dark`.
+  String themeMode = 'system';
   int morningReminder = defaultMorningReminder;
   int eveningReminder = defaultEveningReminder;
 
@@ -61,6 +64,7 @@ class GarageData {
     'notifications': notifications,
     'reminders': reminders,
     'dailyReminders': dailyReminders,
+    'themeMode': themeMode,
     'morningReminder': morningReminder,
     'eveningReminder': eveningReminder,
   };
@@ -93,6 +97,11 @@ class GarageData {
     ..notifications = json['notifications'] as bool? ?? true
     ..reminders = json['reminders'] as bool? ?? true
     ..dailyReminders = json['dailyReminders'] as bool? ?? true
+    ..themeMode = switch (json['themeMode']) {
+      'light' => 'light',
+      'dark' => 'dark',
+      _ => 'system',
+    }
     ..morningReminder = _minutes(
       json['morningReminder'],
       defaultMorningReminder,

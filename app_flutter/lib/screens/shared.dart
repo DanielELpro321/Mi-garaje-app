@@ -25,7 +25,7 @@ class EmptyVehicleCard extends StatelessWidget {
       children: [
         const IconBadge(Icons.two_wheeler_rounded, size: 52),
         const SizedBox(height: 22),
-        const Text(
+        Text(
           'Tu garaje empieza aquí',
           style: TextStyle(
             fontSize: 26,
@@ -36,7 +36,7 @@ class EmptyVehicleCard extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
-        const Text(
+        Text(
           'Agrega tu moto para registrar combustible, servicios y documentos.',
           style: TextStyle(color: AppColors.muted, fontSize: 15, height: 1.4),
         ),

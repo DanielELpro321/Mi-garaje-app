@@ -27,7 +27,7 @@ class GarageApp extends StatefulWidget {
   State<GarageApp> createState() => _GarageAppState();
 }
 
-class _GarageAppState extends State<GarageApp> {
+class _GarageAppState extends State<GarageApp> with WidgetsBindingObserver {
   late final GarageController _controller =
       widget.controller ?? GarageController();
   final _navigatorKey = GlobalKey<NavigatorState>();
@@ -36,7 +36,7 @@ class _GarageAppState extends State<GarageApp> {
     navigatorKey: _navigatorKey,
     goToTab: (index) => setState(() => _tab = index),
   );
-  final _theme = buildAppTheme();
+  final _themes = <bool, ThemeData>{};
   int _tab = 0;
 
   static const _tabs = [
@@ -53,6 +53,7 @@ class _GarageAppState extends State<GarageApp> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _controller.load().then((_) {
       _syncReminders(askPermission: true);
       _controller.addListener(_syncReminders);
@@ -84,11 +85,33 @@ class _GarageAppState extends State<GarageApp> {
   void dispose() {
     _controller.removeListener(_syncReminders);
     if (widget.controller == null) _controller.dispose();
+    WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
+  void didChangePlatformBrightness() => setState(() {});
+
+  /// Oscuro o claro según la preferencia guardada o el sistema.
+  bool get _wantsDark => switch (_controller.data.themeMode) {
+    'dark' => true,
+    'light' => false,
+    _ =>
+      WidgetsBinding.instance.platformDispatcher.platformBrightness ==
+          Brightness.dark,
+  };
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: _controller,
+    builder: (context, _) {
+      final dark = _wantsDark;
+      AppColors.isDark = dark;
+      return _app(_themes.putIfAbsent(dark, buildAppTheme), dark);
+    },
+  );
+
+  Widget _app(ThemeData theme, bool dark) => MaterialApp(
     navigatorKey: _navigatorKey,
     title: 'Mi Garaje',
     debugShowCheckedModeBanner: false,
@@ -96,16 +119,20 @@ class _GarageAppState extends State<GarageApp> {
     locale: const Locale('es', 'CO'),
     supportedLocales: const [Locale('es', 'CO'), Locale('es')],
     localizationsDelegates: GlobalMaterialLocalizations.delegates,
-    theme: _theme,
+    theme: theme,
+    themeAnimationDuration: Duration.zero,
     builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
       value: appSystemOverlay,
       child: child ?? const SizedBox.shrink(),
     ),
+    // Al cambiar de tema se vuelve a montar la pantalla (muchos widgets son
+    // const y no se reconstruirían solos).
     home: ListenableBuilder(
+      key: ValueKey(dark),
       listenable: _controller,
       builder: (context, _) {
         if (_controller.loading) {
-          return const _BootScreen(
+          return _BootScreen(
             child: CircularProgressIndicator(color: AppColors.accent),
           );
         }
@@ -116,7 +143,7 @@ class _GarageAppState extends State<GarageApp> {
               child: Text(
                 _controller.loadError!,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.muted),
+                style: TextStyle(color: AppColors.muted),
               ),
             ),
           );
@@ -175,7 +202,7 @@ class _GarageAppState extends State<GarageApp> {
           left: 0,
           right: 0,
           bottom: 0,
-          height: 140,
+          height: 130 + MediaQuery.paddingOf(context).bottom,
           child: IgnorePointer(
             child: DecoratedBox(
               decoration: BoxDecoration(
@@ -184,8 +211,10 @@ class _GarageAppState extends State<GarageApp> {
                   end: Alignment.bottomCenter,
                   colors: [
                     AppColors.background.withValues(alpha: 0),
-                    AppColors.background.withValues(alpha: .85),
+                    AppColors.background.withValues(alpha: .9),
+                    AppColors.background,
                   ],
+                  stops: const [0, .6, 1],
                 ),
               ),
             ),

@@ -237,7 +237,7 @@ mixin VoiceDictation<T extends StatefulWidget> on State<T> {
           const SizedBox(height: 6),
           Text(
             'Escuchado: “$latestTranscript”',
-            style: const TextStyle(color: AppColors.muted, fontSize: 12),
+            style: TextStyle(color: AppColors.muted, fontSize: 12),
           ),
         ],
       ],

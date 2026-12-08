@@ -92,11 +92,14 @@ class _Lens extends StatelessWidget {
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: [
-          Colors.white.withValues(alpha: .16),
-          Colors.white.withValues(alpha: .07),
+          AppColors.ink.withValues(alpha: .16),
+          AppColors.ink.withValues(alpha: .07),
         ],
       ),
-      border: Border.all(color: Colors.white.withValues(alpha: .14), width: .8),
+      border: Border.all(
+        color: AppColors.ink.withValues(alpha: .14),
+        width: .8,
+      ),
     ),
   );
 }
@@ -181,7 +184,7 @@ class LiquidFab extends StatelessWidget {
         radius: 30,
         blur: 24,
         tint: AppColors.accent,
-        opacity: .42,
+        opacity: AppColors.isDark ? .42 : .95,
         highlight: .18,
         borderAlpha: .3,
         glow: AppColors.accent,

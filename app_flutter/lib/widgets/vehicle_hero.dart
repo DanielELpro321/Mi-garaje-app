@@ -6,8 +6,8 @@ import '../utils/formatters.dart';
 import 'common.dart';
 import 'glass.dart';
 
-/// Tarjeta principal de Inicio: la moto flotando sobre un halo, con sus
-/// datos clave debajo.
+/// Tarjeta principal de Inicio: la moto sobre una plataforma con rejilla
+/// en perspectiva y marcos tipo HUD, con sus datos clave debajo.
 class VehicleHero extends StatelessWidget {
   const VehicleHero({super.key, required this.vehicle, required this.onPick});
 
@@ -28,92 +28,56 @@ class VehicleHero extends StatelessWidget {
     return Glass(
       radius: 34,
       shadow: true,
-      padding: const EdgeInsets.fromLTRB(22, 22, 22, 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      vehicle.brand.toUpperCase(),
-                      style: const TextStyle(
-                        color: AppColors.muted,
-                        fontSize: 12,
-                        letterSpacing: 2,
-                        fontWeight: FontWeight.w600,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(22, 22, 22, 0),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      HudLabel(vehicle.brand),
+                      const SizedBox(height: 6),
+                      Text(
+                        vehicle.model.isEmpty ? vehicle.title : vehicle.model,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 32,
+                          height: 1.05,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -1.2,
+                          color: AppColors.text,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      vehicle.model.isEmpty ? vehicle.title : vehicle.model,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 30,
-                        height: 1.1,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: -1,
-                        color: AppColors.text,
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              if (vehicle.plate.isNotEmpty) _Plate(vehicle.plate),
-            ],
+                if (vehicle.plate.isNotEmpty) _Plate(vehicle.plate),
+              ],
+            ),
           ),
           SizedBox(
-            height: 200,
+            height: 210,
             child: Stack(
               alignment: Alignment.center,
               children: [
-                // Halo de luz detrás de la moto.
-                Positioned.fill(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: RadialGradient(
-                        center: const Alignment(0, .1),
-                        radius: .75,
-                        colors: [
-                          AppColors.accent.withValues(alpha: .38),
-                          AppColors.accentDeep.withValues(alpha: .08),
-                          Colors.transparent,
-                        ],
-                        stops: const [0, .55, 1],
-                      ),
-                    ),
-                  ),
+                const Positioned.fill(
+                  child: CustomPaint(painter: _GridFloorPainter()),
                 ),
-                // Piso: elipse de luz bajo las ruedas.
-                Positioned(
-                  bottom: -100,
-                  child: Transform.scale(
-                    scaleY: .14,
-                    child: Container(
-                      width: 260,
-                      height: 260,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: RadialGradient(
-                          colors: [
-                            AppColors.cyan.withValues(alpha: .45),
-                            AppColors.accent.withValues(alpha: .12),
-                            Colors.transparent,
-                          ],
-                          stops: const [0, .5, 1],
-                        ),
-                      ),
-                    ),
+                const Positioned.fill(
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(22, 14, 22, 14),
+                    child: CustomPaint(painter: _HudCornersPainter()),
                   ),
                 ),
                 Positioned.fill(
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    padding: const EdgeInsets.fromLTRB(30, 18, 30, 16),
                     child: GestureDetector(
                       onLongPress: onPick,
                       child: StoredImage(
@@ -128,26 +92,28 @@ class VehicleHero extends StatelessWidget {
             ),
           ),
           Container(height: .6, color: AppColors.line),
-          const SizedBox(height: 16),
-          IntrinsicHeight(
-            child: Row(
-              children: [
-                Expanded(
-                  flex: 5,
-                  child: _Stat(
-                    'Odómetro',
-                    fmtThousands(vehicle.km),
-                    unit: 'km',
+          Padding(
+            padding: const EdgeInsets.fromLTRB(22, 16, 22, 20),
+            child: IntrinsicHeight(
+              child: Row(
+                children: [
+                  Expanded(
+                    flex: 5,
+                    child: _Stat(
+                      'Odómetro',
+                      fmtThousands(vehicle.km),
+                      unit: 'km',
+                    ),
                   ),
-                ),
-                const _Divider(),
-                Expanded(
-                  flex: 3,
-                  child: _Stat('Motor', '${vehicle.cc}', unit: 'cc'),
-                ),
-                const _Divider(),
-                Expanded(flex: 3, child: _Stat('Modelo', '${vehicle.year}')),
-              ],
+                  const _Divider(),
+                  Expanded(
+                    flex: 3,
+                    child: _Stat('Motor', '${vehicle.cc}', unit: 'cc'),
+                  ),
+                  const _Divider(),
+                  Expanded(flex: 3, child: _Stat('Año', '${vehicle.year}')),
+                ],
+              ),
             ),
           ),
         ],
@@ -167,11 +133,8 @@ class _Stat extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text(
-        label,
-        style: const TextStyle(color: AppColors.muted, fontSize: 11.5),
-      ),
-      const SizedBox(height: 4),
+      HudLabel(label, size: 10),
+      const SizedBox(height: 6),
       FittedBox(
         fit: BoxFit.scaleDown,
         alignment: Alignment.centerLeft,
@@ -182,7 +145,7 @@ class _Stat extends StatelessWidget {
               if (unit != null)
                 TextSpan(
                   text: ' $unit',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     color: AppColors.muted,
                     fontWeight: FontWeight.w500,
@@ -191,8 +154,8 @@ class _Stat extends StatelessWidget {
                 ),
             ],
           ),
-          style: const TextStyle(
-            fontSize: 21,
+          style: TextStyle(
+            fontSize: 22,
             fontWeight: FontWeight.w600,
             letterSpacing: -.6,
             color: AppColors.text,
@@ -215,7 +178,7 @@ class _Divider extends StatelessWidget {
   );
 }
 
-/// Placa como una pequeña chapa de vidrio.
+/// Placa como una chapa técnica.
 class _Plate extends StatelessWidget {
   const _Plate(this.plate);
 
@@ -225,19 +188,119 @@ class _Plate extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
     decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(9),
-      color: Colors.white.withValues(alpha: .07),
-      border: Border.all(color: Colors.white.withValues(alpha: .18), width: .8),
+      borderRadius: BorderRadius.circular(8),
+      color: AppColors.ink.withValues(alpha: .05),
+      border: Border.all(
+        color: AppColors.ink.withValues(alpha: .16),
+        width: .8,
+      ),
     ),
     child: Text(
       plate.toUpperCase(),
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 13,
-        letterSpacing: 2,
+        letterSpacing: 2.2,
         fontWeight: FontWeight.w600,
         color: AppColors.text,
-        fontFeatures: tabular,
+        fontFamily: AppColors.monoFamily,
+        fontFamilyFallback: AppColors.mono,
       ),
     ),
   );
+}
+
+/// Rejilla en perspectiva (plataforma) que se desvanece hacia arriba.
+class _GridFloorPainter extends CustomPainter {
+  const _GridFloorPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final horizon = size.height * .52;
+    final bottom = size.height;
+    final cx = size.width / 2;
+    final rect = Rect.fromLTRB(0, horizon, size.width, bottom);
+    final paint = Paint()
+      ..strokeWidth = .7
+      ..shader = LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          AppColors.accent.withValues(alpha: 0),
+          AppColors.accent.withValues(alpha: AppColors.isDark ? .35 : .25),
+        ],
+      ).createShader(rect);
+    for (var i = -8; i <= 8; i++) {
+      canvas.drawLine(
+        Offset(cx + i * 6.0, horizon),
+        Offset(cx + i * size.width * .16, bottom),
+        paint,
+      );
+    }
+    for (var i = 1; i <= 6; i++) {
+      final t = i / 6;
+      final y = horizon + (bottom - horizon) * t * t;
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
+    }
+    // Resplandor elíptico bajo la moto.
+    final r = size.width * .32;
+    canvas
+      ..save()
+      ..translate(cx, size.height * .86)
+      ..scale(1, 16 / r)
+      ..drawCircle(
+        Offset.zero,
+        r,
+        Paint()
+          ..shader = RadialGradient(
+            colors: [
+              AppColors.accent.withValues(alpha: AppColors.isDark ? .55 : .25),
+              AppColors.accent.withValues(alpha: 0),
+            ],
+          ).createShader(Rect.fromCircle(center: Offset.zero, radius: r)),
+      )
+      ..restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+/// Esquinas de visor tipo HUD.
+class _HudCornersPainter extends CustomPainter {
+  const _HudCornersPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const l = 14.0;
+    final p = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2
+      ..strokeCap = StrokeCap.round
+      ..color = AppColors.ink.withValues(alpha: .28);
+    final w = size.width;
+    final h = size.height;
+    for (final path in [
+      Path()
+        ..moveTo(0, l)
+        ..lineTo(0, 0)
+        ..lineTo(l, 0),
+      Path()
+        ..moveTo(w - l, 0)
+        ..lineTo(w, 0)
+        ..lineTo(w, l),
+      Path()
+        ..moveTo(0, h - l)
+        ..lineTo(0, h)
+        ..lineTo(l, h),
+      Path()
+        ..moveTo(w - l, h)
+        ..lineTo(w, h)
+        ..lineTo(w, h - l),
+    ]) {
+      canvas.drawPath(path, p);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

@@ -3,39 +3,43 @@ import 'package:flutter/services.dart';
 
 import 'app_colors.dart';
 
-const appSystemOverlay = SystemUiOverlayStyle(
+SystemUiOverlayStyle get appSystemOverlay => SystemUiOverlayStyle(
   statusBarColor: Colors.transparent,
-  statusBarIconBrightness: Brightness.light,
-  statusBarBrightness: Brightness.dark,
+  statusBarIconBrightness: AppColors.isDark
+      ? Brightness.light
+      : Brightness.dark,
+  statusBarBrightness: AppColors.isDark ? Brightness.dark : Brightness.light,
   systemNavigationBarColor: Colors.transparent,
-  systemNavigationBarIconBrightness: Brightness.light,
+  systemNavigationBarIconBrightness: AppColors.isDark
+      ? Brightness.light
+      : Brightness.dark,
   systemNavigationBarContrastEnforced: false,
 );
 
 ThemeData buildAppTheme() {
   final fieldBorder = OutlineInputBorder(
     borderRadius: BorderRadius.circular(16),
-    borderSide: BorderSide(color: Colors.white.withValues(alpha: .07)),
+    borderSide: BorderSide(color: AppColors.ink.withValues(alpha: .07)),
   );
   return ThemeData(
     useMaterial3: true,
-    brightness: Brightness.dark,
+    brightness: AppColors.isDark ? Brightness.dark : Brightness.light,
     scaffoldBackgroundColor: AppColors.background,
     splashFactory: NoSplash.splashFactory,
     colorScheme:
         ColorScheme.fromSeed(
           seedColor: AppColors.accent,
-          brightness: Brightness.dark,
+          brightness: AppColors.isDark ? Brightness.dark : Brightness.light,
           surface: AppColors.surface,
         ).copyWith(
           primary: AppColors.accent,
           onPrimary: Colors.white,
           secondary: AppColors.cyan,
           onSurface: AppColors.text,
-          outline: Colors.white.withValues(alpha: .14),
+          outline: AppColors.ink.withValues(alpha: .14),
           error: AppColors.red,
         ),
-    textTheme: const TextTheme(
+    textTheme: TextTheme(
       headlineMedium: TextStyle(
         fontWeight: FontWeight.w700,
         letterSpacing: -1,
@@ -57,8 +61,11 @@ ThemeData buildAppTheme() {
         color: AppColors.text,
       ),
       bodyLarge: TextStyle(color: AppColors.text, letterSpacing: -.2),
-      bodyMedium: TextStyle(color: Color(0xFFD5DAE5), letterSpacing: -.1),
-      labelSmall: TextStyle(color: AppColors.muted, fontWeight: FontWeight.w500),
+      bodyMedium: const TextStyle(color: Color(0xFFD5DAE5), letterSpacing: -.1),
+      labelSmall: TextStyle(
+        color: AppColors.muted,
+        fontWeight: FontWeight.w500,
+      ),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: ButtonStyle(
@@ -75,7 +82,7 @@ ThemeData buildAppTheme() {
         shape: const WidgetStatePropertyAll(StadiumBorder()),
         overlayColor: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.pressed)
-              ? Colors.white.withValues(alpha: .14)
+              ? AppColors.ink.withValues(alpha: .14)
               : null,
         ),
         backgroundBuilder: (context, states, child) {
@@ -107,8 +114,11 @@ ThemeData buildAppTheme() {
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         foregroundColor: AppColors.text,
-        backgroundColor: Colors.white.withValues(alpha: .06),
-        side: BorderSide(color: Colors.white.withValues(alpha: .14), width: .8),
+        backgroundColor: AppColors.ink.withValues(alpha: .06),
+        side: BorderSide(
+          color: AppColors.ink.withValues(alpha: .14),
+          width: .8,
+        ),
         shape: const StadiumBorder(),
         minimumSize: const Size(0, 50),
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
@@ -121,27 +131,27 @@ ThemeData buildAppTheme() {
         shape: const StadiumBorder(),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         textStyle: const TextStyle(fontWeight: FontWeight.w500, fontSize: 15),
-        overlayColor: Colors.white.withValues(alpha: .08),
+        overlayColor: AppColors.ink.withValues(alpha: .08),
       ),
     ),
     iconButtonTheme: IconButtonThemeData(
       style: IconButton.styleFrom(
         foregroundColor: AppColors.text,
-        highlightColor: Colors.white.withValues(alpha: .08),
+        highlightColor: AppColors.ink.withValues(alpha: .08),
       ),
     ),
-    iconTheme: const IconThemeData(color: AppColors.text),
-    listTileTheme: const ListTileThemeData(
+    iconTheme: IconThemeData(color: AppColors.text),
+    listTileTheme: ListTileThemeData(
       iconColor: AppColors.accentBright,
       textColor: AppColors.text,
     ),
-    dividerTheme: const DividerThemeData(color: AppColors.line, thickness: .6),
+    dividerTheme: DividerThemeData(color: AppColors.line, thickness: .6),
     switchTheme: SwitchThemeData(
       thumbColor: const WidgetStatePropertyAll(Colors.white),
       trackColor: WidgetStateProperty.resolveWith(
         (states) => states.contains(WidgetState.selected)
             ? AppColors.accent
-            : Colors.white.withValues(alpha: .14),
+            : AppColors.ink.withValues(alpha: .14),
       ),
       trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
     ),
@@ -154,27 +164,29 @@ ThemeData buildAppTheme() {
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
       backgroundColor: AppColors.surface2.withValues(alpha: .96),
-      contentTextStyle: const TextStyle(
+      contentTextStyle: TextStyle(
         color: AppColors.text,
         fontWeight: FontWeight.w500,
       ),
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
-        side: BorderSide(color: Colors.white.withValues(alpha: .1)),
+        side: BorderSide(color: AppColors.ink.withValues(alpha: .1)),
       ),
     ),
     popupMenuTheme: PopupMenuThemeData(
-      color: const Color(0xF21A1E29),
+      color: AppColors.isDark
+          ? const Color(0xF21A1E29)
+          : const Color(0xF7FFFFFF),
       surfaceTintColor: Colors.transparent,
       elevation: 20,
-      shadowColor: Colors.black,
+      shadowColor: Colors.black.withValues(alpha: AppColors.isDark ? 1 : .25),
       iconColor: AppColors.muted,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
-        side: BorderSide(color: Colors.white.withValues(alpha: .1)),
+        side: BorderSide(color: AppColors.ink.withValues(alpha: .1)),
       ),
-      textStyle: const TextStyle(color: AppColors.text, fontSize: 15),
+      textStyle: TextStyle(color: AppColors.text, fontSize: 15),
     ),
     datePickerTheme: DatePickerThemeData(
       backgroundColor: AppColors.surface,
@@ -189,25 +201,25 @@ ThemeData buildAppTheme() {
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: Colors.white.withValues(alpha: .06),
+      fillColor: AppColors.ink.withValues(alpha: .06),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       border: fieldBorder,
       enabledBorder: fieldBorder,
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: AppColors.accent, width: 1.2),
+        borderSide: BorderSide(color: AppColors.accent, width: 1.2),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: AppColors.red, width: 1),
+        borderSide: BorderSide(color: AppColors.red, width: 1),
       ),
-      labelStyle: const TextStyle(color: AppColors.muted),
-      floatingLabelStyle: const TextStyle(color: AppColors.accentBright),
+      labelStyle: TextStyle(color: AppColors.muted),
+      floatingLabelStyle: TextStyle(color: AppColors.accentBright),
       hintStyle: TextStyle(color: AppColors.muted.withValues(alpha: .7)),
     ),
-    progressIndicatorTheme: const ProgressIndicatorThemeData(
+    progressIndicatorTheme: ProgressIndicatorThemeData(
       color: AppColors.accent,
-      linearTrackColor: Color(0x14FFFFFF),
+      linearTrackColor: const Color(0x14FFFFFF),
     ),
   );
 }

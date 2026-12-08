@@ -174,15 +174,15 @@ class _MaintenanceServiceDialogState extends State<MaintenanceServiceDialog>
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             child: Row(
               children: [
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      const Text(
                         'Mantenimiento periódico',
                         style: TextStyle(fontWeight: FontWeight.w700),
                       ),
-                      SizedBox(height: 2),
+                      const SizedBox(height: 2),
                       Text(
                         'Activa para definir un intervalo de km.',
                         style: TextStyle(color: AppColors.muted, fontSize: 11),
@@ -205,7 +205,7 @@ class _MaintenanceServiceDialogState extends State<MaintenanceServiceDialog>
             ),
           ),
           const SizedBox(height: 14),
-          const Text(
+          Text(
             'Datos reconocidos (revisa y corrige)',
             style: TextStyle(
               color: AppColors.muted,
@@ -230,12 +230,12 @@ class _MaintenanceServiceDialogState extends State<MaintenanceServiceDialog>
               numeric: true,
             )
           else
-            const Glass(
+            Glass(
               radius: 16,
               tint: AppColors.surface2,
               opacity: .35,
               borderAlpha: .08,
-              padding: EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               child: Row(
                 children: [
                   Icon(
@@ -243,7 +243,7 @@ class _MaintenanceServiceDialogState extends State<MaintenanceServiceDialog>
                     color: AppColors.muted,
                     size: 18,
                   ),
-                  SizedBox(width: 10),
+                  const SizedBox(width: 10),
                   Expanded(
                     child: Text(
                       'Intervalo: No aplica / Eventual',
@@ -258,7 +258,7 @@ class _MaintenanceServiceDialogState extends State<MaintenanceServiceDialog>
               padding: const EdgeInsets.only(top: 8, bottom: 4),
               child: Text(
                 _formError!,
-                style: const TextStyle(color: AppColors.red, fontSize: 12),
+                style: TextStyle(color: AppColors.red, fontSize: 12),
               ),
             ),
         ],
@@ -288,7 +288,7 @@ class _PreviewField extends StatelessWidget {
           borderRadius: BorderRadius.circular(14),
           borderSide: BorderSide(color: color, width: width),
         );
-    final subtle = Colors.white.withValues(alpha: .10);
+    final subtle = AppColors.ink.withValues(alpha: .10);
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: TextField(
@@ -300,7 +300,7 @@ class _PreviewField extends StatelessWidget {
         decoration: InputDecoration(
           labelText: label,
           filled: true,
-          fillColor: Colors.white.withValues(alpha: .04),
+          fillColor: AppColors.ink.withValues(alpha: .04),
           border: border(subtle),
           enabledBorder: border(subtle),
           focusedBorder: border(AppColors.accent, 1.1),

@@ -9,7 +9,7 @@ import '../widgets/glass.dart';
 import '../widgets/image_picker_row.dart';
 
 class VehicleFormResult {
-  const VehicleFormResult({
+  VehicleFormResult({
     required this.brand,
     required this.model,
     required this.year,

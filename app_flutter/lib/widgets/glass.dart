@@ -14,7 +14,7 @@ class Glass extends StatelessWidget {
     required this.child,
     this.radius = 26,
     this.blur = 22,
-    this.tint = Colors.white,
+    this.tint,
     this.opacity = .055,
     this.padding = EdgeInsets.zero,
     this.borderAlpha = .16,
@@ -27,7 +27,9 @@ class Glass extends StatelessWidget {
   final Widget child;
   final double radius;
   final double blur;
-  final Color tint;
+
+  /// Color del vidrio; si es nulo usa el relleno neutro del tema.
+  final Color? tint;
   final double opacity;
   final EdgeInsetsGeometry padding;
 
@@ -47,6 +49,13 @@ class Glass extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final borderRadius = BorderRadius.circular(radius);
+    final dark = AppColors.isDark;
+    final tint = this.tint;
+    final base = tint == null
+        ? AppColors.glassFill
+        : tint.withValues(
+            alpha: dark ? opacity : (opacity * 1.6).clamp(0, .92),
+          );
 
     Widget surface = DecoratedBox(
       decoration: BoxDecoration(
@@ -55,14 +64,16 @@ class Glass extends StatelessWidget {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            Color.lerp(
-              tint.withValues(alpha: opacity),
-              Colors.white.withValues(alpha: highlight),
-              .5,
-            )!,
-            tint.withValues(alpha: opacity * .7),
+            Color.alphaBlend(
+              Colors.white.withValues(alpha: dark ? highlight * .6 : .25),
+              base,
+            ),
+            base.withValues(alpha: base.a * (dark ? .75 : .9)),
           ],
         ),
+        border: dark
+            ? null
+            : Border.all(color: Colors.black.withValues(alpha: .05), width: .6),
       ),
       child: CustomPaint(
         foregroundPainter: _RimPainter(
@@ -82,12 +93,20 @@ class Glass extends StatelessWidget {
     }
     surface = ClipRRect(borderRadius: borderRadius, child: surface);
 
-    if (!shadow && glow == null) return surface;
+    if (!shadow && glow == null && dark) return surface;
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: borderRadius,
         boxShadow: [
-          if (shadow)
+          if (!dark)
+            BoxShadow(
+              color: const Color(0xFF1B2340)
+                  .withValues(alpha: shadow ? .10 : .06),
+              blurRadius: shadow ? 34 : 22,
+              offset: Offset(0, shadow ? 14 : 8),
+              spreadRadius: -8,
+            ),
+          if (shadow && dark)
             BoxShadow(
               color: Colors.black.withValues(alpha: .45),
               blurRadius: 40,
@@ -111,11 +130,7 @@ class Glass extends StatelessWidget {
 /// Borde de 1 px con degradado: luz fuerte arriba-izquierda, casi nada en
 /// el centro y un reflejo suave abajo-derecha.
 class _RimPainter extends CustomPainter {
-  const _RimPainter({
-    required this.radius,
-    required this.alpha,
-    required this.color,
-  });
+  _RimPainter({required this.radius, required this.alpha, required this.color});
 
   final double radius;
   final double alpha;
@@ -268,7 +283,7 @@ class GlassDialog extends StatelessWidget {
                 children: [
                   if (title != null)
                     DefaultTextStyle(
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.text,
                         fontSize: 22,
                         fontWeight: FontWeight.w700,
@@ -304,60 +319,12 @@ class GlassDialog extends StatelessWidget {
   }
 }
 
-/// Fondo de la app: negro profundo con auroras suaves que el vidrio
-/// desenfoca. Sin ellas el vidrio no se vería.
+/// Fondo de la app: color sólido (negro puro en oscuro, gris perla en
+/// claro).
 class AmbientBackground extends StatelessWidget {
   const AmbientBackground({super.key});
 
   @override
-  Widget build(BuildContext context) => const IgnorePointer(
-    child: DecoratedBox(
-      decoration: BoxDecoration(color: AppColors.background),
-      child: Stack(
-        clipBehavior: Clip.hardEdge,
-        children: [
-          Positioned(
-            top: -220,
-            right: -180,
-            child: _Glow(color: Color(0x664A5EF0), size: 520),
-          ),
-          Positioned(
-            top: 120,
-            left: -220,
-            child: _Glow(color: Color(0x2E5FE3FF), size: 440),
-          ),
-          Positioned(
-            top: 520,
-            right: -160,
-            child: _Glow(color: Color(0x338B5CF6), size: 420),
-          ),
-          Positioned(
-            bottom: -260,
-            left: -120,
-            child: _Glow(color: Color(0x334A5EF0), size: 520),
-          ),
-        ],
-      ),
-    ),
-  );
-}
-
-class _Glow extends StatelessWidget {
-  const _Glow({required this.color, required this.size});
-
-  final Color color;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: size,
-    height: size,
-    decoration: BoxDecoration(
-      shape: BoxShape.circle,
-      gradient: RadialGradient(
-        colors: [color, color.withValues(alpha: 0)],
-        stops: const [0, 1],
-      ),
-    ),
-  );
+  Widget build(BuildContext context) =>
+      IgnorePointer(child: ColoredBox(color: AppColors.background));
 }

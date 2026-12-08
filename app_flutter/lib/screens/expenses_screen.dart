@@ -31,10 +31,7 @@ class ExpensesScreen extends StatelessWidget {
       physics: const BouncingScrollPhysics(),
       padding: screenPadding(),
       children: [
-        PageHeader(
-          'Gastos',
-          vehicle == null ? 'Estadísticas' : vehicle.title,
-        ),
+        PageHeader('Gastos', vehicle == null ? 'Estadísticas' : vehicle.title),
         const SizedBox(height: 24),
         Glass(
           radius: 30,
@@ -45,7 +42,7 @@ class ExpensesScreen extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'Gasolina este mes',
                       style: TextStyle(color: AppColors.muted, fontSize: 13),
@@ -62,7 +59,7 @@ class ExpensesScreen extends StatelessWidget {
               const SizedBox(height: 4),
               Text(
                 money(monthly.last),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 40,
                   height: 1.1,
                   fontWeight: FontWeight.w600,
@@ -111,14 +108,14 @@ class ExpensesScreen extends StatelessWidget {
         GroupedList(
           children: [
             GlassRow(
-              leading: const IconBadge(
+              leading: IconBadge(
                 Icons.water_drop_outlined,
                 color: AppColors.cyan,
               ),
               title: 'Precio del galón',
               trailing: Text(
                 money(c.data.pricePerGallon),
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.muted,
                   fontSize: 15,
                   fontFeatures: tabular,
@@ -182,8 +179,10 @@ class _BarChart extends StatelessWidget {
                   const SizedBox(height: 10),
                   Text(
                     monthShort(
-                      DateTime(now.year, now.month - (values.length - 1) + i)
-                          .month,
+                      DateTime(
+                        now.year,
+                        now.month - (values.length - 1) + i,
+                      ).month,
                     ),
                     style: TextStyle(
                       color: i == values.length - 1
@@ -214,7 +213,7 @@ class _Bar extends StatelessWidget {
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(10),
       gradient: current
-          ? const LinearGradient(
+          ? LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [AppColors.accentBright, AppColors.accentDeep],
@@ -223,12 +222,12 @@ class _Bar extends StatelessWidget {
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                Colors.white.withValues(alpha: .16),
-                Colors.white.withValues(alpha: .05),
+                AppColors.ink.withValues(alpha: .16),
+                AppColors.ink.withValues(alpha: .05),
               ],
             ),
       border: Border.all(
-        color: Colors.white.withValues(alpha: current ? .3 : .08),
+        color: AppColors.ink.withValues(alpha: current ? .3 : .08),
         width: .8,
       ),
       boxShadow: current

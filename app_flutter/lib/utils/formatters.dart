@@ -86,10 +86,10 @@ String amountText(double value) =>
     value.toStringAsFixed(value % 1 == 0 ? 0 : 2);
 
 /// `12480` -> `12.480`.
-String fmtThousands(num value) => value
-    .round()
-    .toString()
-    .replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => '.');
+String fmtThousands(num value) => value.round().toString().replaceAllMapped(
+  RegExp(r'\B(?=(\d{3})+(?!\d))'),
+  (_) => '.',
+);
 
 /// `12.480 km`.
 String fmtKm(num km) => '${fmtThousands(km)} km';

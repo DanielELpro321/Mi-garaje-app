@@ -13,7 +13,7 @@ import '../widgets/glass.dart';
 import '../widgets/image_picker_row.dart';
 
 class DocumentFormResult {
-  const DocumentFormResult({
+  DocumentFormResult({
     required this.name,
     required this.expiry,
     required this.details,
@@ -97,7 +97,7 @@ extension DocumentFlows on AppActions {
           children: [
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: const Icon(
+              leading: Icon(
                 Icons.calendar_month_rounded,
                 color: AppColors.accentBright,
               ),

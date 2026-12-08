@@ -47,7 +47,7 @@ class MaintenanceScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     'Odómetro',
                     style: TextStyle(color: AppColors.muted, fontSize: 13),
                   ),
@@ -55,7 +55,7 @@ class MaintenanceScreen extends StatelessWidget {
                   Text.rich(
                     TextSpan(
                       text: fmtThousands(vehicle.km),
-                      children: const [
+                      children: [
                         TextSpan(
                           text: '  km',
                           style: TextStyle(
@@ -67,7 +67,7 @@ class MaintenanceScreen extends StatelessWidget {
                         ),
                       ],
                     ),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 42,
                       height: 1.1,
                       fontWeight: FontWeight.w600,
@@ -129,7 +129,8 @@ class MaintenanceScreen extends StatelessWidget {
           else
             GroupedList(
               children: [
-                for (final d in docs) DocumentRow(document: d, actions: actions),
+                for (final d in docs)
+                  DocumentRow(document: d, actions: actions),
               ],
             ),
         ],
@@ -153,7 +154,7 @@ class _Count extends StatelessWidget {
         const SizedBox(width: 8),
         Text(
           '$value',
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w600,
             color: AppColors.text,
@@ -166,7 +167,7 @@ class _Count extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: AppColors.muted, fontSize: 12.5),
+            style: TextStyle(color: AppColors.muted, fontSize: 12.5),
           ),
         ),
       ],

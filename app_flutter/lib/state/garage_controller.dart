@@ -331,6 +331,11 @@ class GarageController extends ChangeNotifier {
     await _commit();
   }
 
+  Future<void> setThemeMode(String mode) async {
+    data.themeMode = mode;
+    await _commit();
+  }
+
   Future<void> setDailyReminders(bool value) async {
     data.dailyReminders = value;
     await _commit();

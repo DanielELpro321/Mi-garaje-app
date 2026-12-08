@@ -23,7 +23,7 @@ class MoreMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) => PopupMenuButton<String>(
     tooltip: 'Más opciones',
-    icon: const Icon(Icons.more_horiz_rounded, color: AppColors.muted),
+    icon: Icon(Icons.more_horiz_rounded, color: AppColors.muted),
     position: PopupMenuPosition.under,
     onSelected: onSelected,
     itemBuilder: (_) => [
@@ -122,7 +122,9 @@ class DocumentCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final doc = document;
     final status = doc?.status();
-    final color = status == null ? AppColors.muted : documentStatusColor(status);
+    final color = status == null
+        ? AppColors.muted
+        : documentStatusColor(status);
     final days = doc?.daysLeft();
     final progress = days == null
         ? 0.0
@@ -148,7 +150,7 @@ class DocumentCard extends StatelessWidget {
                 ),
                 const Spacer(),
                 if (doc == null)
-                  const Icon(
+                  Icon(
                     Icons.add_circle_outline_rounded,
                     color: AppColors.accentBright,
                     size: 22,
@@ -162,7 +164,7 @@ class DocumentCard extends StatelessWidget {
               kind,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
                 letterSpacing: -.3,
@@ -191,7 +193,7 @@ class DocumentCard extends StatelessWidget {
                 height: 3,
                 child: Stack(
                   children: [
-                    Container(color: Colors.white.withValues(alpha: .08)),
+                    Container(color: AppColors.ink.withValues(alpha: .08)),
                     FractionallySizedBox(
                       widthFactor: progress,
                       child: Container(color: color),
@@ -232,15 +234,12 @@ class DocumentRow extends StatelessWidget {
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Pill(
-            switch (document.status()) {
-              DocumentStatus.expired => 'Vencido',
-              DocumentStatus.expiresToday => 'Hoy',
-              DocumentStatus.expiringSoon => 'Por vencer',
-              DocumentStatus.valid => 'Vigente',
-            },
-            color,
-          ),
+          Pill(switch (document.status()) {
+            DocumentStatus.expired => 'Vencido',
+            DocumentStatus.expiresToday => 'Hoy',
+            DocumentStatus.expiringSoon => 'Por vencer',
+            DocumentStatus.valid => 'Vigente',
+          }, color),
           MoreMenu(
             items: [
               if (document.imagePath != null) ('photo', 'Ver foto'),
@@ -266,15 +265,12 @@ class FuelRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => GlassRow(
-    leading: const IconBadge(
-      Icons.local_gas_station_rounded,
-      color: AppColors.cyan,
-    ),
+    leading: IconBadge(Icons.local_gas_station_rounded, color: AppColors.cyan),
     title: entry.station.isEmpty ? 'Tanqueada' : entry.station,
     subtitle: '${dateLabel(entry.date)} · ${fmtKm(entry.km)}',
     trailing: Text(
       money(entry.amount),
-      style: const TextStyle(
+      style: TextStyle(
         fontWeight: FontWeight.w600,
         fontSize: 15,
         color: AppColors.text,
@@ -303,7 +299,7 @@ class ExpenseRow extends StatelessWidget {
       children: [
         Text(
           money(entry.amount),
-          style: const TextStyle(
+          style: TextStyle(
             fontWeight: FontWeight.w600,
             fontSize: 15,
             color: AppColors.text,
@@ -335,7 +331,7 @@ class AlertRow extends StatelessWidget {
       leading: IconBadge(Icons.priority_high_rounded, color: color),
       title: alert.title,
       subtitle: alert.subtitle,
-      subtitleColor: Color.lerp(color, Colors.white, .15),
+      subtitleColor: color,
     );
   }
 }

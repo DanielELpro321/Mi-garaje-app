@@ -109,13 +109,13 @@ extension ProfileFlows on AppActions {
       builder: (context) => GlassDialog(
         title: const Text('Registro de errores'),
         content: log.isEmpty
-            ? const Text(
+            ? Text(
                 'No hay errores registrados.',
                 style: TextStyle(color: AppColors.muted),
               )
             : SelectableText(
                 log,
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'monospace',
                   fontSize: 10.5,
                   color: AppColors.muted,
@@ -142,7 +142,7 @@ extension ProfileFlows on AppActions {
 }
 
 class _ProfileResult {
-  const _ProfileResult(this.owner, this.nickname, this.city, this.avatarPath);
+  _ProfileResult(this.owner, this.nickname, this.city, this.avatarPath);
 
   final String owner;
   final String nickname;
