@@ -40,11 +40,11 @@ class _GarageAppState extends State<GarageApp> {
   int _tab = 0;
 
   static const _tabs = [
-    (Icons.home_rounded, 'Inicio'),
+    (Icons.space_dashboard_rounded, 'Inicio'),
     (Icons.two_wheeler_rounded, 'Garaje'),
-    (Icons.build_rounded, 'Servicio'),
-    (Icons.bar_chart_rounded, 'Gastos'),
-    (Icons.person_rounded, 'Perfil'),
+    (Icons.build_circle_rounded, 'Servicio'),
+    (Icons.insights_rounded, 'Gastos'),
+    (Icons.account_circle_rounded, 'Perfil'),
   ];
 
   /// Última configuración de recordatorios programada.
@@ -106,7 +106,7 @@ class _GarageAppState extends State<GarageApp> {
       builder: (context, _) {
         if (_controller.loading) {
           return const _BootScreen(
-            child: CircularProgressIndicator(color: AppColors.red),
+            child: CircularProgressIndicator(color: AppColors.accent),
           );
         }
         if (_controller.loadError != null) {
@@ -150,11 +150,12 @@ class _GarageAppState extends State<GarageApp> {
             ),
           ),
         ),
+        // Desvanece el contenido bajo la barra de estado y la de pestañas.
         Positioned(
           left: 0,
           right: 0,
-          bottom: 0,
-          height: 180,
+          top: 0,
+          height: MediaQuery.paddingOf(context).top + 18,
           child: IgnorePointer(
             child: DecoratedBox(
               decoration: BoxDecoration(
@@ -162,11 +163,29 @@ class _GarageAppState extends State<GarageApp> {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    Colors.transparent,
-                    AppColors.background.withValues(alpha: .55),
-                    AppColors.background.withValues(alpha: .96),
+                    AppColors.background,
+                    AppColors.background.withValues(alpha: 0),
                   ],
-                  stops: const [0, .55, 1],
+                ),
+              ),
+            ),
+          ),
+        ),
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: 140,
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    AppColors.background.withValues(alpha: 0),
+                    AppColors.background.withValues(alpha: .85),
+                  ],
                 ),
               ),
             ),
@@ -177,7 +196,7 @@ class _GarageAppState extends State<GarageApp> {
     // Scaffold ya ubica el botón encima de la barra inferior; sin margen
     // extra queda justo sobre ella.
     floatingActionButton: Transform.translate(
-      offset: const Offset(0, 8),
+      offset: const Offset(0, -4),
       child: switch (_tab) {
         2 => LiquidFab(
           icon: Icons.mic_rounded,

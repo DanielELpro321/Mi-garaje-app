@@ -4,6 +4,8 @@ import 'package:flutter/services.dart';
 import '../theme/app_colors.dart';
 import 'glass.dart';
 
+/// Barra de pestañas flotante de vidrio con una "lente" que se desliza
+/// hasta la pestaña activa (como la tab bar de iOS 26).
 class LiquidNavBar extends StatelessWidget {
   const LiquidNavBar({
     super.key,
@@ -17,44 +19,84 @@ class LiquidNavBar extends StatelessWidget {
   final ValueChanged<int> onSelected;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-    child: SafeArea(
-      top: false,
-      minimum: const EdgeInsets.only(bottom: 2),
+  Widget build(BuildContext context) => SafeArea(
+    top: false,
+    minimum: const EdgeInsets.only(bottom: 10),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 18),
       child: Center(
         heightFactor: 1,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 560),
+          constraints: const BoxConstraints(maxWidth: 520),
           child: Glass(
-            radius: 34,
+            radius: 36,
             blur: 30,
             tint: AppColors.glassDark,
-            opacity: .60,
-            borderAlpha: .20,
-            highlight: .13,
+            opacity: .55,
+            highlight: .07,
+            borderAlpha: .2,
             shadow: true,
-            glow: AppColors.red,
-            child: Padding(
-              padding: const EdgeInsets.all(6),
-              child: Row(
-                children: [
-                  for (var i = 0; i < tabs.length; i++)
-                    Expanded(
-                      child: _NavItem(
-                        key: ValueKey('nav-${tabs[i].$2}'),
-                        icon: tabs[i].$1,
-                        label: tabs[i].$2,
-                        selected: i == index,
-                        onTap: () => onSelected(i),
-                      ),
-                    ),
-                ],
+            child: SizedBox(
+              height: 66,
+              child: Padding(
+                padding: const EdgeInsets.all(5),
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final width = constraints.maxWidth / tabs.length;
+                    return Stack(
+                      children: [
+                        AnimatedPositioned(
+                          duration: const Duration(milliseconds: 420),
+                          curve: Curves.easeOutBack,
+                          left: width * index,
+                          top: 0,
+                          bottom: 0,
+                          width: width,
+                          child: const _Lens(),
+                        ),
+                        Row(
+                          children: [
+                            for (var i = 0; i < tabs.length; i++)
+                              Expanded(
+                                child: _NavItem(
+                                  key: ValueKey('nav-${tabs[i].$2}'),
+                                  icon: tabs[i].$1,
+                                  label: tabs[i].$2,
+                                  selected: i == index,
+                                  onTap: () => onSelected(i),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ],
+                    );
+                  },
+                ),
               ),
             ),
           ),
         ),
       ),
+    ),
+  );
+}
+
+class _Lens extends StatelessWidget {
+  const _Lens();
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(30),
+      gradient: LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          Colors.white.withValues(alpha: .16),
+          Colors.white.withValues(alpha: .07),
+        ],
+      ),
+      border: Border.all(color: Colors.white.withValues(alpha: .14), width: .8),
     ),
   );
 }
@@ -74,77 +116,48 @@ class _NavItem extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    selected: selected,
-    label: label,
-    child: GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () {
-        HapticFeedback.selectionClick();
-        onTap();
-      },
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 320),
-        curve: Curves.easeOutCubic,
-        height: 54,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(27),
-          gradient: selected
-              ? LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    AppColors.red.withValues(alpha: .30),
-                    AppColors.red.withValues(alpha: .10),
-                  ],
-                )
-              : null,
-          border: Border.all(
-            color: selected
-                ? AppColors.red.withValues(alpha: .42)
-                : Colors.transparent,
-          ),
-          boxShadow: selected
-              ? [
-                  BoxShadow(
-                    color: AppColors.red.withValues(alpha: .22),
-                    blurRadius: 18,
-                    offset: const Offset(0, 6),
-                    spreadRadius: -4,
-                  ),
-                ]
-              : null,
-        ),
+  Widget build(BuildContext context) {
+    final color = selected ? AppColors.accentBright : AppColors.muted;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () {
+          HapticFeedback.selectionClick();
+          onTap();
+        },
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             ExcludeSemantics(
-              child: Icon(
-                icon,
-                size: 20,
-                color: selected ? Colors.white : AppColors.muted,
+              child: AnimatedScale(
+                scale: selected ? 1.08 : 1,
+                duration: const Duration(milliseconds: 260),
+                curve: Curves.easeOutCubic,
+                child: Icon(icon, size: 23, color: color),
               ),
             ),
-            const SizedBox(height: 2),
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+            const SizedBox(height: 3),
+            AnimatedDefaultTextStyle(
+              duration: const Duration(milliseconds: 200),
               style: TextStyle(
-                fontSize: 9.5,
+                fontSize: 10.5,
                 letterSpacing: .1,
-                fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
-                color: selected ? Colors.white : AppColors.muted,
+                fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                color: color,
               ),
+              child: Text(label, maxLines: 1, overflow: TextOverflow.clip),
             ),
           ],
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
+/// Botón flotante de dictado: cápsula de vidrio teñida con el acento.
 class LiquidFab extends StatelessWidget {
   const LiquidFab({
     super.key,
@@ -161,37 +174,43 @@ class LiquidFab extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     button: true,
     label: label,
-    child: Glass(
-      radius: 28,
-      blur: 24,
-      tint: AppColors.red,
-      opacity: .34,
-      borderAlpha: .34,
-      highlight: .18,
-      glow: AppColors.red,
-      shadow: true,
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(28),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(icon, size: 19, color: Colors.white),
-                const SizedBox(width: 8),
-                Text(
-                  label,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w700,
-                  ),
+    child: Pressable(
+      onTap: onTap,
+      scale: .94,
+      child: Glass(
+        radius: 30,
+        blur: 24,
+        tint: AppColors.accent,
+        opacity: .42,
+        highlight: .18,
+        borderAlpha: .3,
+        glow: AppColors.accent,
+        shadow: true,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(8, 8, 20, 8),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Colors.white.withValues(alpha: .18),
                 ),
-              ],
-            ),
+                child: Icon(icon, size: 20, color: Colors.white),
+              ),
+              const SizedBox(width: 10),
+              Text(
+                label,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: -.2,
+                ),
+              ),
+            ],
           ),
         ),
       ),

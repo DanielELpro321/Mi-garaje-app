@@ -187,7 +187,7 @@ class AppActions {
     String label,
   ) => ListTile(
     contentPadding: EdgeInsets.zero,
-    leading: Icon(icon, color: AppColors.red),
+    leading: Icon(icon, color: AppColors.accentBright),
     title: Text(label),
     onTap: () => Navigator.pop(context, origin),
   );

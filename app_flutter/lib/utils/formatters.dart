@@ -84,3 +84,20 @@ int? parseWholeNumber(String input) => parseAmount(input)?.round();
 /// Texto de monto para un campo editable (sin decimales si es entero).
 String amountText(double value) =>
     value.toStringAsFixed(value % 1 == 0 ? 0 : 2);
+
+/// `12480` -> `12.480`.
+String fmtThousands(num value) => value
+    .round()
+    .toString()
+    .replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => '.');
+
+/// `12.480 km`.
+String fmtKm(num km) => '${fmtThousands(km)} km';
+
+/// `Martes, 8 de diciembre`.
+String weekdayLabel(DateTime d) {
+  const days = [
+    'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo', //
+  ];
+  return '${days[d.weekday - 1]}, ${d.day} de ${_months[d.month - 1].toLowerCase()}';
+}

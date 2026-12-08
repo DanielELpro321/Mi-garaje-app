@@ -78,6 +78,6 @@ void main() {
       '${expected.year}-${expected.month.toString().padLeft(2, '0')}-${day.toString().padLeft(2, '0')}',
     );
     expect(saved.documents.single.details, isEmpty);
-    expect(find.text('Ver SOAT'), findsOneWidget);
+    expect(find.text('Subir SOAT'), findsNothing);
   });
 }

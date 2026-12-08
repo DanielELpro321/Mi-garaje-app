@@ -84,7 +84,7 @@ class ImagePickerRow extends StatelessWidget {
         IconButton(
           tooltip: 'Elegir imagen',
           onPressed: busy ? null : onPick,
-          icon: const Icon(Icons.upload_file_rounded, color: AppColors.red),
+          icon: const Icon(Icons.upload_file_rounded, color: AppColors.accentBright),
         ),
         if (path != null && !busy)
           IconButton(

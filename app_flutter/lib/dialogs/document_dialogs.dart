@@ -99,7 +99,7 @@ extension DocumentFlows on AppActions {
               contentPadding: EdgeInsets.zero,
               leading: const Icon(
                 Icons.calendar_month_rounded,
-                color: AppColors.red,
+                color: AppColors.accentBright,
               ),
               title: const Text('Fecha de vencimiento'),
               subtitle: Text(longDateLabel(doc.expiry)),

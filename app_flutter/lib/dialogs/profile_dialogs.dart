@@ -252,7 +252,7 @@ class _ProfileFormDialogState extends State<_ProfileFormDialog> {
                         fontSize: 26,
                       ),
                 _roundButton(
-                  color: AppColors.red,
+                  color: AppColors.accent,
                   icon: Icons.camera_alt_rounded,
                   size: 18,
                   padding: 8,

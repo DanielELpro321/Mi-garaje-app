@@ -44,7 +44,7 @@ void main() {
     await tester.tap(find.text('Guardar'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Honda CB 125'), findsOneWidget);
+    expect(find.text('CB 125'), findsOneWidget);
   });
 
   testWidgets('floating voice button opens the maintenance form', (

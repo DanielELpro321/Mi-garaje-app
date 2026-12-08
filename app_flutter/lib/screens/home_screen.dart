@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../dialogs/document_dialogs.dart';
+import '../dialogs/expense_dialog.dart';
 import '../dialogs/fuel_dialog.dart';
 import '../dialogs/maintenance_dialog.dart';
 import '../dialogs/vehicle_dialogs.dart';
@@ -21,27 +22,25 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = actions.controller;
-    final vehicle = c.vehicle;
+    final vehicle = actions.controller.vehicle;
     return ListView(
       physics: const BouncingScrollPhysics(),
-      padding: screenPadding(top: 18),
+      padding: screenPadding(top: 14),
       children: [
         _Greeting(actions: actions),
-        const SizedBox(height: 26),
+        const SizedBox(height: 24),
         if (vehicle == null)
           EmptyVehicleCard(actions: actions)
         else
-          ..._vehicleSection(context, vehicle),
+          ..._vehicleSection(vehicle),
       ],
     );
   }
 
-  List<Widget> _vehicleSection(BuildContext context, Vehicle vehicle) {
+  List<Widget> _vehicleSection(Vehicle vehicle) {
     final c = actions.controller;
     final services = c.servicesFor(vehicle)
       ..sort((a, b) {
-        // Primero los periódicos más próximos, luego los eventuales.
         if (a.isPeriodic != b.isPeriodic) return a.isPeriodic ? -1 : 1;
         return a.remaining(vehicle.km).compareTo(b.remaining(vehicle.km));
       });
@@ -49,148 +48,123 @@ class HomeScreen extends StatelessWidget {
       ..sort((a, b) => b.date.compareTo(a.date));
     final alerts = c.alertsFor(vehicle);
     final nextService = c.nextServiceKm(vehicle);
+    final consumption = c.consumption(vehicle);
 
     return [
-      Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  vehicle.title,
-                  style: const TextStyle(
-                    fontSize: 24,
-                    height: 1.33,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.text,
-                  ),
-                ),
-                const SizedBox(height: 5),
-                Text(
-                  '${vehicle.year} · ${vehicle.cc} cc · ${vehicle.plate.isEmpty ? 'Sin placa' : vehicle.plate} · ${vehicle.km} km',
-                  style: const TextStyle(color: AppColors.muted, fontSize: 12),
-                ),
-              ],
-            ),
-          ),
-          Pill(
-            vehicle.km == 0 ? 'Nueva' : 'Activa',
-            vehicle.km == 0 ? AppColors.red : AppColors.green,
-          ),
-        ],
-      ),
-      const SizedBox(height: 10),
       VehicleHero(
         vehicle: vehicle,
         onPick: () => actions.changeVehicleImage(vehicle),
       ),
-      const SizedBox(height: 20),
+      const SizedBox(height: 12),
       Row(
         children: [
-          Expanded(child: _documentButton(vehicle, 'SOAT')),
-          const SizedBox(width: 10),
-          Expanded(child: _documentButton(vehicle, 'Tecnomecánica')),
+          for (final kind in const ['SOAT', 'Tecnomecánica']) ...[
+            if (kind != 'SOAT') const SizedBox(width: 12),
+            Expanded(
+              child: DocumentCard(
+                kind: kind,
+                document: c.documentOf(vehicle, kind),
+                onTap: () => actions.openDocument(kind),
+              ),
+            ),
+          ],
         ],
       ),
       if (alerts.isNotEmpty) ...[
-        const SizedBox(height: 20),
+        const SizedBox(height: 28),
         const SectionTitle('Avisos'),
-        const SizedBox(height: 10),
-        for (final alert in alerts)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: AlertTile(alert),
-          ),
+        const SizedBox(height: 12),
+        GroupedList(children: [for (final a in alerts) AlertRow(a)]),
       ],
-      const SizedBox(height: 20),
-      Row(
-        children: [
-          Expanded(
-            child: MetricTile(
-              'Próximo servicio',
-              nextService == null ? '—' : '$nextService km',
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: MetricTile(
-              'Combustible del mes',
-              money(c.monthFuelSpend(vehicle)),
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(child: MetricTile('Consumo', c.consumption(vehicle))),
-        ],
-      ),
-      const SizedBox(height: 24),
-      const SectionTitle('Accesos rápidos'),
+      const SizedBox(height: 28),
+      const SectionTitle('Acciones'),
       const SizedBox(height: 12),
       Row(
         children: [
           _QuickAction(
             Icons.local_gas_station_rounded,
-            'Combustible',
+            'Tanquear',
             actions.addFuel,
-            highlighted: true,
+            primary: true,
           ),
           _QuickAction(Icons.build_rounded, 'Servicio', actions.addService),
           _QuickAction(
-            Icons.bar_chart_rounded,
-            'Gastos',
-            () => actions.goToTab(3),
+            Icons.receipt_long_rounded,
+            'Gasto',
+            actions.addExpense,
           ),
           _QuickAction(
             Icons.description_rounded,
-            'Documentos',
+            'Documento',
             () => actions.editDocument(),
           ),
         ],
       ),
-      const SizedBox(height: 24),
+      const SizedBox(height: 28),
+      const SectionTitle('Resumen'),
+      const SizedBox(height: 12),
+      Row(
+        children: [
+          Expanded(
+            child: MetricTile(
+              'Próx. servicio',
+              nextService == null
+                  ? '—'
+                  : nextService == 0
+                  ? 'Ya toca'
+                  : fmtThousands(nextService),
+              unit: nextService == null || nextService == 0 ? null : 'km',
+              icon: Icons.speed_rounded,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: MetricTile(
+              'Gasolina del mes',
+              money(c.monthFuelSpend(vehicle)),
+              icon: Icons.local_gas_station_outlined,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: MetricTile(
+              'Consumo',
+              consumption,
+              icon: Icons.eco_outlined,
+            ),
+          ),
+        ],
+      ),
+      const SizedBox(height: 28),
       SectionTitle(
         'Mantenimiento',
         action: 'Ver todo',
         onAction: () => actions.goToTab(2),
       ),
-      const SizedBox(height: 10),
+      const SizedBox(height: 12),
       if (services.isEmpty)
-        const EmptyCard('Aún no has agregado servicios')
+        const EmptyCard(
+          'Aún no has agregado servicios',
+          icon: Icons.build_outlined,
+        )
       else
-        for (final service in services.take(2))
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: ServiceTile(
-              service: service,
-              vehicle: vehicle,
-              actions: actions,
-            ),
-          ),
-      const SizedBox(height: 18),
+        GroupedList(
+          children: [
+            for (final s in services.take(3))
+              ServiceRow(service: s, vehicle: vehicle, actions: actions),
+          ],
+        ),
+      const SizedBox(height: 28),
       const SectionTitle('Actividad reciente'),
-      const SizedBox(height: 10),
+      const SizedBox(height: 12),
       if (activity.isEmpty)
-        const EmptyCard('Sin movimientos todavía')
+        const EmptyCard(
+          'Sin movimientos todavía',
+          icon: Icons.timeline_rounded,
+        )
       else
-        for (final entry in activity.take(3))
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: FuelActivityTile(entry),
-          ),
+        GroupedList(children: [for (final e in activity.take(3)) FuelRow(e)]),
     ];
-  }
-
-  Widget _documentButton(Vehicle vehicle, String kind) {
-    final hasDoc = actions.controller.documentOf(vehicle, kind) != null;
-    return FilledButton.icon(
-      onPressed: () => actions.openDocument(kind),
-      icon: Icon(
-        hasDoc ? Icons.visibility_rounded : Icons.upload_file_rounded,
-        size: 18,
-      ),
-      label: Text(hasDoc ? 'Ver $kind' : 'Subir $kind'),
-    );
   }
 }
 
@@ -207,115 +181,69 @@ class _Greeting extends StatelessWidget {
         : now.hour < 19
         ? 'Buenas tardes'
         : 'Buenas noches';
-    final owner = actions.controller.data.owner.trim();
-    return Row(
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('$hello,', style: const TextStyle(color: AppColors.muted)),
-              Text(
-                owner.isEmpty ? 'Tu garaje' : owner,
-                style: const TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              const SizedBox(height: 3),
-              Text(
-                dateLabel(todayIso()),
-                style: const TextStyle(color: AppColors.muted, fontSize: 12),
-              ),
-            ],
-          ),
+    final data = actions.controller.data;
+    final owner = data.owner.trim().split(RegExp(r'\s+')).first;
+    return PageHeader(
+      owner.isEmpty ? hello : '$hello, $owner',
+      weekdayLabel(now),
+      trailing: Pressable(
+        onTap: () => actions.goToTab(4),
+        scale: .9,
+        child: AvatarCircle(
+          path: data.avatarPath,
+          name: data.owner,
+          size: 46,
+          fontSize: 15,
         ),
-        Glass(
-          radius: 24,
-          blur: 12,
-          tint: AppColors.surface,
-          opacity: .58,
-          borderAlpha: .16,
-          child: Material(
-            type: MaterialType.transparency,
-            child: InkWell(
-              customBorder: const CircleBorder(),
-              onTap: () => actions.goToTab(4),
-              child: const SizedBox(
-                width: 48,
-                height: 48,
-                child: Icon(Icons.person_outline_rounded, size: 21),
-              ),
-            ),
-          ),
-        ),
-      ],
+      ),
     );
   }
 }
 
 class _QuickAction extends StatelessWidget {
-  const _QuickAction(
-    this.icon,
-    this.label,
-    this.onTap, {
-    this.highlighted = false,
-  });
+  const _QuickAction(this.icon, this.label, this.onTap, {this.primary = false});
 
   final IconData icon;
   final String label;
   final VoidCallback onTap;
-  final bool highlighted;
+  final bool primary;
 
   @override
   Widget build(BuildContext context) => Expanded(
-    child: InkWell(
+    child: Pressable(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(22),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        child: Column(
-          children: [
-            Container(
-              width: 52,
-              height: 52,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(18),
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    Colors.white.withValues(alpha: .14),
-                    Colors.white.withValues(alpha: .035),
-                  ],
-                ),
-                border: Border.all(color: Colors.white.withValues(alpha: .14)),
-                boxShadow: [
-                  BoxShadow(
-                    color: (highlighted ? AppColors.red : Colors.black)
-                        .withValues(alpha: highlighted ? .26 : .32),
-                    blurRadius: 18,
-                    offset: const Offset(0, 8),
-                    spreadRadius: -4,
-                  ),
-                ],
-              ),
+      scale: .92,
+      child: Column(
+        children: [
+          Glass(
+            radius: 24,
+            tint: primary ? AppColors.accent : Colors.white,
+            opacity: primary ? .38 : .055,
+            highlight: primary ? .14 : .06,
+            borderAlpha: primary ? .26 : .16,
+            glow: primary ? AppColors.accent : null,
+            child: SizedBox(
+              width: 62,
+              height: 62,
               child: Icon(
                 icon,
-                size: 22,
-                color: highlighted ? AppColors.redGlow : Colors.white,
+                size: 25,
+                color: primary ? Colors.white : AppColors.text,
               ),
             ),
-            const SizedBox(height: 8),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                label,
-                style: const TextStyle(color: AppColors.muted, fontSize: 10.5),
-              ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: AppColors.muted,
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     ),
   );

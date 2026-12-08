@@ -10,10 +10,40 @@ import '../state/garage_controller.dart';
 import '../theme/app_colors.dart';
 import '../ui/app_actions.dart';
 import '../utils/formatters.dart';
+import 'common.dart';
 import 'glass.dart';
 
-class ServiceTile extends StatelessWidget {
-  const ServiceTile({
+/// Menú "···" discreto para las filas.
+class MoreMenu extends StatelessWidget {
+  const MoreMenu({super.key, required this.items, required this.onSelected});
+
+  final List<(String, String)> items;
+  final ValueChanged<String> onSelected;
+
+  @override
+  Widget build(BuildContext context) => PopupMenuButton<String>(
+    tooltip: 'Más opciones',
+    icon: const Icon(Icons.more_horiz_rounded, color: AppColors.muted),
+    position: PopupMenuPosition.under,
+    onSelected: onSelected,
+    itemBuilder: (_) => [
+      for (final (value, label) in items)
+        PopupMenuItem(
+          value: value,
+          child: Text(
+            label,
+            style: TextStyle(
+              color: value == 'delete' ? AppColors.red : AppColors.text,
+            ),
+          ),
+        ),
+    ],
+  );
+}
+
+/// Fila de mantenimiento con anillo de progreso hasta el próximo servicio.
+class ServiceRow extends StatelessWidget {
+  const ServiceRow({
     super.key,
     required this.service,
     required this.vehicle,
@@ -30,82 +60,156 @@ class ServiceTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final remaining = service.remaining(vehicle.km);
     final overdue = service.isPeriodic && remaining <= 0;
-    final progress = (1 - remaining / math.max(service.intervalKm, 1)).clamp(
-      0.0,
-      1.0,
-    );
-    final color = overdue ? AppColors.red : AppColors.green;
-    return Panel(
-      child: Row(
-        children: [
-          CircleAvatar(
-            radius: 18,
-            backgroundColor: color.withValues(alpha: 0.14),
-            child: Icon(Icons.build_rounded, size: 17, color: color),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  service.name,
-                  style: const TextStyle(fontWeight: FontWeight.w700),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  !service.isPeriodic
-                      ? 'Eventual · ${dateLabel(service.date)}'
-                      : overdue
-                      ? 'Vencido · ${service.intervalKm} km'
-                      : 'Faltan $remaining km',
-                  style: TextStyle(
-                    color: overdue ? AppColors.red : AppColors.muted,
-                    fontSize: 12,
-                  ),
-                ),
-                if (service.isPeriodic) ...[
-                  const SizedBox(height: 8),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(10),
-                    child: LinearProgressIndicator(
-                      value: progress,
-                      minHeight: 5,
-                      backgroundColor: AppColors.line,
-                      color: color,
-                    ),
-                  ),
-                ],
+    final soon = service.isPeriodic && !overdue && remaining <= 300;
+    final progress = service.isPeriodic
+        ? (1 - remaining / math.max(service.intervalKm, 1)).clamp(0.0, 1.0)
+        : 1.0;
+    final color = !service.isPeriodic
+        ? AppColors.muted
+        : overdue
+        ? AppColors.red
+        : soon
+        ? AppColors.orange
+        : AppColors.green;
+    return GlassRow(
+      leading: ProgressRing(
+        value: progress,
+        color: color,
+        size: 38,
+        child: Icon(
+          service.isPeriodic ? Icons.build_rounded : Icons.handyman_rounded,
+          size: 15,
+          color: color,
+        ),
+      ),
+      title: service.name,
+      subtitle: !service.isPeriodic
+          ? 'Eventual · ${dateLabel(service.date)}'
+          : overdue
+          ? 'Vencido · cada ${fmtKm(service.intervalKm)}'
+          : 'Faltan ${fmtKm(remaining)}',
+      subtitleColor: overdue ? AppColors.red : null,
+      trailing: actionable
+          ? MoreMenu(
+              items: [
+                if (service.isPeriodic) ('done', 'Marcar realizado'),
+                ('delete', 'Eliminar'),
               ],
-            ),
-          ),
-          if (actionable)
-            PopupMenuButton<String>(
               onSelected: (value) {
                 if (value == 'done') actions.markServiceDone(service, vehicle);
                 if (value == 'delete') actions.deleteService(service);
               },
-              itemBuilder: (_) => [
-                if (service.isPeriodic)
-                  const PopupMenuItem(
-                    value: 'done',
-                    child: Text('Marcar realizado'),
-                  ),
-                const PopupMenuItem(value: 'delete', child: Text('Eliminar')),
+            )
+          : null,
+    );
+  }
+}
+
+/// Tarjeta compacta de SOAT / Tecnomecánica en Inicio.
+class DocumentCard extends StatelessWidget {
+  const DocumentCard({
+    super.key,
+    required this.kind,
+    required this.document,
+    required this.onTap,
+  });
+
+  final String kind;
+  final VehicleDocument? document;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final doc = document;
+    final status = doc?.status();
+    final color = status == null ? AppColors.muted : documentStatusColor(status);
+    final days = doc?.daysLeft();
+    final progress = days == null
+        ? 0.0
+        : (days / 365).clamp(0.0, 1.0).toDouble();
+    return Semantics(
+      button: true,
+      label: doc == null ? 'Subir $kind' : 'Ver $kind',
+      child: Panel(
+        onTap: onTap,
+        radius: 26,
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                IconBadge(
+                  kind == 'SOAT'
+                      ? Icons.shield_outlined
+                      : Icons.fact_check_outlined,
+                  color: doc == null ? AppColors.accent : color,
+                  size: 34,
+                ),
+                const Spacer(),
+                if (doc == null)
+                  const Icon(
+                    Icons.add_circle_outline_rounded,
+                    color: AppColors.accentBright,
+                    size: 22,
+                  )
+                else
+                  StatusDot(color),
               ],
             ),
-        ],
+            const SizedBox(height: 14),
+            Text(
+              kind,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                letterSpacing: -.3,
+                color: AppColors.text,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              doc == null
+                  ? 'Subir $kind'
+                  : switch (status!) {
+                      DocumentStatus.expired => 'Vencido',
+                      DocumentStatus.expiresToday => 'Vence hoy',
+                      _ => days == null ? 'Vigente' : '$days días restantes',
+                    },
+              style: TextStyle(
+                fontSize: 12.5,
+                color: doc == null ? AppColors.muted : color,
+                fontFeatures: tabular,
+              ),
+            ),
+            const SizedBox(height: 12),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: SizedBox(
+                height: 3,
+                child: Stack(
+                  children: [
+                    Container(color: Colors.white.withValues(alpha: .08)),
+                    FractionallySizedBox(
+                      widthFactor: progress,
+                      child: Container(color: color),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
-class DocumentTile extends StatelessWidget {
-  const DocumentTile({
-    super.key,
-    required this.document,
-    required this.actions,
-  });
+/// Fila de documento en listas agrupadas.
+class DocumentRow extends StatelessWidget {
+  const DocumentRow({super.key, required this.document, required this.actions});
 
   final VehicleDocument document;
   final AppActions actions;
@@ -113,207 +217,112 @@ class DocumentTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = documentStatusColor(document.status());
-    return Panel(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    return GlassRow(
+      onTap: () => actions.viewDocument(document),
+      leading: IconBadge(
+        document.name == 'SOAT'
+            ? Icons.shield_outlined
+            : document.name == 'Tecnomecánica'
+            ? Icons.fact_check_outlined
+            : Icons.description_outlined,
+        color: color,
+      ),
+      title: document.name,
+      subtitle: 'Vence ${dateLabel(document.expiry)}',
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Row(
-            children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  color: color.withValues(alpha: 0.14),
-                ),
-                child: Icon(
-                  document.name == 'SOAT'
-                      ? Icons.verified_user_rounded
-                      : Icons.fact_check_rounded,
-                  color: color,
-                  size: 22,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      document.name,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w800,
-                        fontSize: 16,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      'Vence: ${longDateLabel(document.expiry)}',
-                      style: const TextStyle(
-                        color: AppColors.muted,
-                        fontSize: 12,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    // Debajo de la fecha para no cortarla en pantallas
-                    // angostas.
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 5,
-                      ),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(999),
-                        color: color.withValues(alpha: 0.16),
-                        border: Border.all(color: color.withValues(alpha: 0.4)),
-                      ),
-                      child: Text(
-                        document.statusLabel(),
-                        style: TextStyle(
-                          color: color,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              if (document.imagePath != null)
-                IconButton(
-                  tooltip: 'Ver foto',
-                  onPressed: () => actions.viewImage(document.imagePath!),
-                  icon: const Icon(
-                    Icons.visibility_rounded,
-                    size: 20,
-                    color: AppColors.muted,
-                  ),
-                ),
-              PopupMenuButton<String>(
-                onSelected: (value) {
-                  if (value == 'edit') actions.editDocument(existing: document);
-                  if (value == 'delete') actions.deleteDocument(document);
-                },
-                itemBuilder: (_) => const [
-                  PopupMenuItem(value: 'edit', child: Text('Actualizar')),
-                  PopupMenuItem(value: 'delete', child: Text('Eliminar')),
-                ],
-              ),
-            ],
+          Pill(
+            switch (document.status()) {
+              DocumentStatus.expired => 'Vencido',
+              DocumentStatus.expiresToday => 'Hoy',
+              DocumentStatus.expiringSoon => 'Por vencer',
+              DocumentStatus.valid => 'Vigente',
+            },
+            color,
           ),
-          if (document.details.isNotEmpty) ...[
-            const SizedBox(height: 10),
-            Text(
-              document.details,
-              style: const TextStyle(color: AppColors.muted, fontSize: 11),
-              maxLines: 4,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ],
+          MoreMenu(
+            items: [
+              if (document.imagePath != null) ('photo', 'Ver foto'),
+              ('edit', 'Actualizar'),
+              ('delete', 'Eliminar'),
+            ],
+            onSelected: (value) {
+              if (value == 'photo') actions.viewImage(document.imagePath!);
+              if (value == 'edit') actions.editDocument(existing: document);
+              if (value == 'delete') actions.deleteDocument(document);
+            },
+          ),
         ],
       ),
     );
   }
 }
 
-class FuelActivityTile extends StatelessWidget {
-  const FuelActivityTile(this.entry, {super.key});
+class FuelRow extends StatelessWidget {
+  const FuelRow(this.entry, {super.key});
 
   final FuelEntry entry;
 
   @override
-  Widget build(BuildContext context) => Panel(
-    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-    child: Row(
-      children: [
-        const Icon(
-          Icons.local_gas_station_rounded,
-          color: AppColors.red,
-          size: 19,
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                entry.station.isEmpty ? 'Carga de combustible' : entry.station,
-              ),
-              Text(
-                '${dateLabel(entry.date)} · ${entry.km} km',
-                style: const TextStyle(color: AppColors.muted, fontSize: 11),
-              ),
-            ],
-          ),
-        ),
-        Text(
-          money(entry.amount),
-          style: const TextStyle(fontWeight: FontWeight.w700),
-        ),
-      ],
+  Widget build(BuildContext context) => GlassRow(
+    leading: const IconBadge(
+      Icons.local_gas_station_rounded,
+      color: AppColors.cyan,
+    ),
+    title: entry.station.isEmpty ? 'Tanqueada' : entry.station,
+    subtitle: '${dateLabel(entry.date)} · ${fmtKm(entry.km)}',
+    trailing: Text(
+      money(entry.amount),
+      style: const TextStyle(
+        fontWeight: FontWeight.w600,
+        fontSize: 15,
+        color: AppColors.text,
+        fontFeatures: tabular,
+      ),
     ),
   );
 }
 
-class ExpenseTile extends StatelessWidget {
-  const ExpenseTile({super.key, required this.entry, required this.actions});
+class ExpenseRow extends StatelessWidget {
+  const ExpenseRow({super.key, required this.entry, required this.actions});
 
   final ExpenseEntry entry;
   final AppActions actions;
 
   @override
-  Widget build(BuildContext context) => Panel(
-    padding: const EdgeInsets.fromLTRB(12, 12, 4, 12),
-    child: Row(
+  Widget build(BuildContext context) => GlassRow(
+    leading: const IconBadge(
+      Icons.receipt_long_rounded,
+      color: Color(0xFF8B5CF6),
+    ),
+    title: entry.description,
+    subtitle: dateLabel(entry.date),
+    trailing: Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
-          width: 40,
-          height: 40,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            color: AppColors.red.withValues(alpha: .12),
-          ),
-          child: const Icon(
-            Icons.build_rounded,
-            color: AppColors.red,
-            size: 20,
-          ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                entry.description,
-                style: const TextStyle(fontWeight: FontWeight.w700),
-              ),
-              Text(
-                dateLabel(entry.date),
-                style: const TextStyle(color: AppColors.muted, fontSize: 11),
-              ),
-            ],
-          ),
-        ),
         Text(
           money(entry.amount),
-          style: const TextStyle(fontWeight: FontWeight.w800),
+          style: const TextStyle(
+            fontWeight: FontWeight.w600,
+            fontSize: 15,
+            color: AppColors.text,
+            fontFeatures: tabular,
+          ),
         ),
-        PopupMenuButton<String>(
+        MoreMenu(
+          items: const [('delete', 'Eliminar')],
           onSelected: (value) {
             if (value == 'delete') actions.deleteExpense(entry);
           },
-          itemBuilder: (_) => const [
-            PopupMenuItem(value: 'delete', child: Text('Eliminar')),
-          ],
         ),
       ],
     ),
   );
 }
 
-class AlertTile extends StatelessWidget {
-  const AlertTile(this.alert, {super.key});
+class AlertRow extends StatelessWidget {
+  const AlertRow(this.alert, {super.key});
 
   final GarageAlert alert;
 
@@ -322,29 +331,11 @@ class AlertTile extends StatelessWidget {
     final color = alert.level == AlertLevel.danger
         ? AppColors.red
         : AppColors.orange;
-    return Panel(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      child: Row(
-        children: [
-          Icon(Icons.warning_amber_rounded, color: color, size: 22),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  alert.title,
-                  style: const TextStyle(fontWeight: FontWeight.w700),
-                ),
-                Text(
-                  alert.subtitle,
-                  style: TextStyle(color: color, fontSize: 12),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+    return GlassRow(
+      leading: IconBadge(Icons.priority_high_rounded, color: color),
+      title: alert.title,
+      subtitle: alert.subtitle,
+      subtitleColor: Color.lerp(color, Colors.white, .15),
     );
   }
 }

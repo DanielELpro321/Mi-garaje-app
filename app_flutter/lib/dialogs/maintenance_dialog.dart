@@ -303,7 +303,7 @@ class _PreviewField extends StatelessWidget {
           fillColor: Colors.white.withValues(alpha: .04),
           border: border(subtle),
           enabledBorder: border(subtle),
-          focusedBorder: border(AppColors.red, 1.1),
+          focusedBorder: border(AppColors.accent, 1.1),
         ),
       ),
     );

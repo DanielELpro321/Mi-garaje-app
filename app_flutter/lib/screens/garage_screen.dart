@@ -5,6 +5,7 @@ import '../dialogs/vehicle_dialogs.dart';
 import '../models/models.dart';
 import '../theme/app_colors.dart';
 import '../ui/app_actions.dart';
+import '../utils/formatters.dart';
 import '../widgets/common.dart';
 import '../widgets/glass.dart';
 import '../widgets/tiles.dart';
@@ -20,21 +21,21 @@ class GarageScreen extends StatelessWidget {
     final c = actions.controller;
     final vehicles = c.data.vehicles;
     final vehicle = c.vehicle;
+    final docs = c.documentsFor(vehicle);
     return ListView(
       physics: const BouncingScrollPhysics(),
       padding: screenPadding(),
       children: [
         PageHeader(
-          'Mi garaje',
+          'Garaje',
           '${vehicles.length} ${vehicles.length == 1 ? 'vehículo' : 'vehículos'}',
+          trailing: GlassIconButton(
+            icon: Icons.add_rounded,
+            tooltip: 'Agregar vehículo',
+            onTap: actions.addVehicle,
+          ),
         ),
-        const SizedBox(height: 18),
-        FilledButton.icon(
-          onPressed: actions.addVehicle,
-          icon: const Icon(Icons.add),
-          label: const Text('Agregar vehículo'),
-        ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 24),
         if (vehicles.isEmpty)
           EmptyVehicleCard(actions: actions)
         else
@@ -48,20 +49,24 @@ class GarageScreen extends StatelessWidget {
               ),
             ),
         if (vehicle != null) ...[
-          const SizedBox(height: 8),
-          const SectionTitle('Documentación'),
-          const SizedBox(height: 10),
-          for (final document in c.documentsFor(vehicle))
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: DocumentTile(document: document, actions: actions),
-            ),
-          const SizedBox(height: 12),
-          OutlinedButton.icon(
-            onPressed: () => actions.editDocument(),
-            icon: const Icon(Icons.description_outlined),
-            label: const Text('Agregar documento'),
+          const SizedBox(height: 18),
+          SectionTitle(
+            'Documentación',
+            action: 'Agregar',
+            onAction: () => actions.editDocument(),
           ),
+          const SizedBox(height: 12),
+          if (docs.isEmpty)
+            const EmptyCard(
+              'Agrega SOAT, tecnomecánica u otro documento',
+              icon: Icons.description_outlined,
+            )
+          else
+            GroupedList(
+              children: [
+                for (final d in docs) DocumentRow(document: d, actions: actions),
+              ],
+            ),
         ],
       ],
     );
@@ -81,75 +86,94 @@ class _VehicleCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Panel(
-    child: InkWell(
-      borderRadius: BorderRadius.circular(20),
-      onTap: () => actions.controller.selectVehicle(vehicle.id),
-      child: Row(
-        children: [
-          Container(
-            width: 78,
-            height: 84,
-            clipBehavior: Clip.antiAlias,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              color: AppColors.surface2,
-              border: selected
-                  ? Border.all(color: AppColors.red.withValues(alpha: .6))
-                  : null,
-            ),
-            child: StoredImage(
-              vehicle.imagePath ??
-                  autoVehicleImage(vehicle.brand, vehicle.model),
-              cacheWidth: 300,
-            ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  vehicle.brand.toUpperCase(),
-                  style: const TextStyle(
-                    color: AppColors.muted,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                Text(
-                  vehicle.model,
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                Text(
-                  '${vehicle.year} · ${vehicle.cc} cc · ${vehicle.km} km',
-                  style: const TextStyle(color: AppColors.muted, fontSize: 12),
-                ),
-                if (vehicle.plate.isNotEmpty)
-                  Text(
-                    'Placa ${vehicle.plate}',
-                    style: const TextStyle(
-                      color: AppColors.muted,
-                      fontSize: 12,
-                    ),
-                  ),
+    onTap: () => actions.controller.selectVehicle(vehicle.id),
+    padding: const EdgeInsets.fromLTRB(16, 16, 6, 16),
+    radius: 28,
+    rimColor: selected ? AppColors.accentBright : null,
+    glow: selected ? AppColors.accent : null,
+    child: Row(
+      children: [
+        Container(
+          width: 96,
+          height: 76,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            gradient: RadialGradient(
+              colors: [
+                AppColors.accent.withValues(alpha: selected ? .35 : .18),
+                Colors.transparent,
               ],
             ),
           ),
-          PopupMenuButton<String>(
-            onSelected: (value) {
-              if (value == 'edit') actions.editVehicle(vehicle);
-              if (value == 'delete') actions.deleteVehicle(vehicle);
-            },
-            itemBuilder: (_) => const [
-              PopupMenuItem(value: 'edit', child: Text('Editar')),
-              PopupMenuItem(value: 'delete', child: Text('Eliminar')),
+          child: StoredImage(
+            vehicle.imagePath ?? autoVehicleImage(vehicle.brand, vehicle.model),
+            cacheWidth: 300,
+          ),
+        ),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Flexible(
+                    child: Text(
+                      vehicle.brand.toUpperCase(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: AppColors.muted,
+                        fontSize: 11,
+                        letterSpacing: 1.6,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  if (selected) ...[
+                    const SizedBox(width: 8),
+                    const StatusDot(AppColors.accentBright, size: 6),
+                  ],
+                ],
+              ),
+              const SizedBox(height: 3),
+              Text(
+                vehicle.model,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: -.5,
+                  color: AppColors.text,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                [
+                  '${vehicle.year}',
+                  '${vehicle.cc} cc',
+                  fmtKm(vehicle.km),
+                ].join('  ·  '),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: AppColors.muted,
+                  fontSize: 12.5,
+                  fontFeatures: tabular,
+                ),
+              ),
             ],
           ),
-        ],
-      ),
+        ),
+        MoreMenu(
+          items: const [('edit', 'Editar'), ('delete', 'Eliminar')],
+          onSelected: (value) {
+            if (value == 'edit') actions.editVehicle(vehicle);
+            if (value == 'delete') actions.deleteVehicle(vehicle);
+          },
+        ),
+      ],
     ),
   );
 }

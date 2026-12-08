@@ -12,184 +12,202 @@ const appSystemOverlay = SystemUiOverlayStyle(
   systemNavigationBarContrastEnforced: false,
 );
 
-ThemeData buildAppTheme() => ThemeData(
-  useMaterial3: true,
-  brightness: Brightness.dark,
-  scaffoldBackgroundColor: AppColors.background,
-  splashFactory: NoSplash.splashFactory,
-  colorScheme:
-      ColorScheme.fromSeed(
-        seedColor: AppColors.red,
-        brightness: Brightness.dark,
-        surface: AppColors.surface,
-      ).copyWith(
-        primary: AppColors.red,
-        onPrimary: Colors.white,
-        secondary: AppColors.redGlow,
-        onSurface: const Color(0xFFF2F5F9),
-        outline: Colors.white.withValues(alpha: .18),
-      ),
-  textTheme: const TextTheme(
-    headlineMedium: TextStyle(
-      fontWeight: FontWeight.w800,
-      letterSpacing: -1,
-      color: AppColors.text,
-    ),
-    headlineSmall: TextStyle(
-      fontWeight: FontWeight.w800,
-      letterSpacing: -.5,
-      color: AppColors.text,
-    ),
-    titleLarge: TextStyle(fontWeight: FontWeight.w700, color: AppColors.text),
-    titleMedium: TextStyle(fontWeight: FontWeight.w600, color: AppColors.text),
-    bodyMedium: TextStyle(color: Color(0xFFD8DCE2)),
-    labelSmall: TextStyle(color: AppColors.muted, fontWeight: FontWeight.w600),
-  ),
-  filledButtonTheme: FilledButtonThemeData(
-    style: ButtonStyle(
-      foregroundColor: const WidgetStatePropertyAll(Colors.white),
-      backgroundColor: const WidgetStatePropertyAll(Colors.transparent),
-      elevation: const WidgetStatePropertyAll(0),
-      padding: const WidgetStatePropertyAll(
-        EdgeInsets.symmetric(horizontal: 22, vertical: 14),
-      ),
-      textStyle: const WidgetStatePropertyAll(
-        TextStyle(fontWeight: FontWeight.w700, letterSpacing: .2),
-      ),
-      shape: const WidgetStatePropertyAll(StadiumBorder()),
-      overlayColor: WidgetStateProperty.resolveWith(
-        (states) => states.contains(WidgetState.pressed)
-            ? Colors.white.withValues(alpha: .16)
-            : null,
-      ),
-      backgroundBuilder: (context, states, child) => DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(30),
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: states.contains(WidgetState.disabled)
-                ? [
-                    AppColors.red.withValues(alpha: .28),
-                    AppColors.red.withValues(alpha: .18),
-                  ]
-                : const [AppColors.redGlow, AppColors.red, Color(0xFFB71C1C)],
-          ),
-          border: Border.all(
-            color: Colors.white.withValues(alpha: .22),
-            width: .8,
-          ),
-          boxShadow: [
-            if (!states.contains(WidgetState.disabled))
-              BoxShadow(
-                color: AppColors.red.withValues(alpha: .30),
-                blurRadius: 22,
-                offset: const Offset(0, 9),
-                spreadRadius: -4,
-              ),
-          ],
+ThemeData buildAppTheme() {
+  final fieldBorder = OutlineInputBorder(
+    borderRadius: BorderRadius.circular(16),
+    borderSide: BorderSide(color: Colors.white.withValues(alpha: .07)),
+  );
+  return ThemeData(
+    useMaterial3: true,
+    brightness: Brightness.dark,
+    scaffoldBackgroundColor: AppColors.background,
+    splashFactory: NoSplash.splashFactory,
+    colorScheme:
+        ColorScheme.fromSeed(
+          seedColor: AppColors.accent,
+          brightness: Brightness.dark,
+          surface: AppColors.surface,
+        ).copyWith(
+          primary: AppColors.accent,
+          onPrimary: Colors.white,
+          secondary: AppColors.cyan,
+          onSurface: AppColors.text,
+          outline: Colors.white.withValues(alpha: .14),
+          error: AppColors.red,
         ),
-        child: child,
+    textTheme: const TextTheme(
+      headlineMedium: TextStyle(
+        fontWeight: FontWeight.w700,
+        letterSpacing: -1,
+        color: AppColors.text,
+      ),
+      headlineSmall: TextStyle(
+        fontWeight: FontWeight.w700,
+        letterSpacing: -.5,
+        color: AppColors.text,
+      ),
+      titleLarge: TextStyle(
+        fontWeight: FontWeight.w600,
+        letterSpacing: -.4,
+        color: AppColors.text,
+      ),
+      titleMedium: TextStyle(
+        fontWeight: FontWeight.w500,
+        letterSpacing: -.2,
+        color: AppColors.text,
+      ),
+      bodyLarge: TextStyle(color: AppColors.text, letterSpacing: -.2),
+      bodyMedium: TextStyle(color: Color(0xFFD5DAE5), letterSpacing: -.1),
+      labelSmall: TextStyle(color: AppColors.muted, fontWeight: FontWeight.w500),
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: ButtonStyle(
+        foregroundColor: const WidgetStatePropertyAll(Colors.white),
+        backgroundColor: const WidgetStatePropertyAll(Colors.transparent),
+        elevation: const WidgetStatePropertyAll(0),
+        minimumSize: const WidgetStatePropertyAll(Size(0, 50)),
+        padding: const WidgetStatePropertyAll(
+          EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+        ),
+        textStyle: const WidgetStatePropertyAll(
+          TextStyle(fontWeight: FontWeight.w600, fontSize: 15.5),
+        ),
+        shape: const WidgetStatePropertyAll(StadiumBorder()),
+        overlayColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.pressed)
+              ? Colors.white.withValues(alpha: .14)
+              : null,
+        ),
+        backgroundBuilder: (context, states, child) {
+          final disabled = states.contains(WidgetState.disabled);
+          return DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(30),
+              gradient: disabled ? null : AppColors.accentGradient,
+              color: disabled ? Colors.white.withValues(alpha: .08) : null,
+              border: Border.all(
+                color: Colors.white.withValues(alpha: disabled ? .06 : .28),
+                width: .8,
+              ),
+              boxShadow: [
+                if (!disabled)
+                  BoxShadow(
+                    color: AppColors.accent.withValues(alpha: .35),
+                    blurRadius: 24,
+                    offset: const Offset(0, 10),
+                    spreadRadius: -10,
+                  ),
+              ],
+            ),
+            child: child,
+          );
+        },
       ),
     ),
-  ),
-  outlinedButtonTheme: OutlinedButtonThemeData(
-    style: OutlinedButton.styleFrom(
-      foregroundColor: Colors.white,
-      backgroundColor: Colors.white.withValues(alpha: .045),
-      side: BorderSide(color: Colors.white.withValues(alpha: .16)),
-      shape: const StadiumBorder(),
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
-      textStyle: const TextStyle(fontWeight: FontWeight.w600),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        foregroundColor: AppColors.text,
+        backgroundColor: Colors.white.withValues(alpha: .06),
+        side: BorderSide(color: Colors.white.withValues(alpha: .14), width: .8),
+        shape: const StadiumBorder(),
+        minimumSize: const Size(0, 50),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
+        textStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
+      ),
     ),
-  ),
-  textButtonTheme: TextButtonThemeData(
-    style: TextButton.styleFrom(
-      foregroundColor: Colors.white.withValues(alpha: .92),
-      shape: const StadiumBorder(),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      textStyle: const TextStyle(fontWeight: FontWeight.w600),
-      overlayColor: Colors.white.withValues(alpha: .08),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        foregroundColor: AppColors.accentBright,
+        shape: const StadiumBorder(),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        textStyle: const TextStyle(fontWeight: FontWeight.w500, fontSize: 15),
+        overlayColor: Colors.white.withValues(alpha: .08),
+      ),
     ),
-  ),
-  iconButtonTheme: IconButtonThemeData(
-    style: IconButton.styleFrom(
-      foregroundColor: Colors.white,
-      highlightColor: Colors.white.withValues(alpha: .08),
+    iconButtonTheme: IconButtonThemeData(
+      style: IconButton.styleFrom(
+        foregroundColor: AppColors.text,
+        highlightColor: Colors.white.withValues(alpha: .08),
+      ),
     ),
-  ),
-  dividerTheme: DividerThemeData(
-    color: Colors.white.withValues(alpha: .08),
-    thickness: .7,
-  ),
-  switchTheme: SwitchThemeData(
-    thumbColor: WidgetStateProperty.resolveWith(
-      (states) => states.contains(WidgetState.selected)
-          ? Colors.white
-          : AppColors.muted,
+    iconTheme: const IconThemeData(color: AppColors.text),
+    listTileTheme: const ListTileThemeData(
+      iconColor: AppColors.accentBright,
+      textColor: AppColors.text,
     ),
-    trackColor: WidgetStateProperty.resolveWith(
-      (states) => states.contains(WidgetState.selected)
-          ? AppColors.red.withValues(alpha: .78)
-          : Colors.white.withValues(alpha: .10),
+    dividerTheme: const DividerThemeData(color: AppColors.line, thickness: .6),
+    switchTheme: SwitchThemeData(
+      thumbColor: const WidgetStatePropertyAll(Colors.white),
+      trackColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected)
+            ? AppColors.accent
+            : Colors.white.withValues(alpha: .14),
+      ),
+      trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
     ),
-    trackOutlineColor: WidgetStatePropertyAll(
-      Colors.white.withValues(alpha: .16),
+    dialogTheme: DialogThemeData(
+      backgroundColor: Colors.transparent,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(34)),
     ),
-  ),
-  dialogTheme: DialogThemeData(
-    backgroundColor: Colors.transparent,
-    surfaceTintColor: Colors.transparent,
-    elevation: 0,
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-  ),
-  snackBarTheme: SnackBarThemeData(
-    behavior: SnackBarBehavior.floating,
-    backgroundColor: AppColors.surface2.withValues(alpha: .96),
-    contentTextStyle: const TextStyle(
-      color: Colors.white,
-      fontWeight: FontWeight.w500,
+    snackBarTheme: SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: AppColors.surface2.withValues(alpha: .96),
+      contentTextStyle: const TextStyle(
+        color: AppColors.text,
+        fontWeight: FontWeight.w500,
+      ),
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(color: Colors.white.withValues(alpha: .1)),
+      ),
     ),
-    elevation: 0,
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-  ),
-  popupMenuTheme: PopupMenuThemeData(
-    color: AppColors.surface2.withValues(alpha: .98),
-    surfaceTintColor: Colors.transparent,
-    elevation: 16,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(20),
-      side: BorderSide(color: Colors.white.withValues(alpha: .10)),
+    popupMenuTheme: PopupMenuThemeData(
+      color: const Color(0xF21A1E29),
+      surfaceTintColor: Colors.transparent,
+      elevation: 20,
+      shadowColor: Colors.black,
+      iconColor: AppColors.muted,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(color: Colors.white.withValues(alpha: .1)),
+      ),
+      textStyle: const TextStyle(color: AppColors.text, fontSize: 15),
     ),
-    textStyle: const TextStyle(color: Colors.white),
-  ),
-  datePickerTheme: DatePickerThemeData(
-    backgroundColor: AppColors.surface,
-    surfaceTintColor: Colors.transparent,
-    headerBackgroundColor: Colors.transparent,
-    headerForegroundColor: Colors.white,
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-  ),
-  inputDecorationTheme: InputDecorationTheme(
-    filled: true,
-    fillColor: Colors.white.withValues(alpha: .055),
-    border: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(18),
-      borderSide: BorderSide(color: Colors.white.withValues(alpha: .10)),
+    datePickerTheme: DatePickerThemeData(
+      backgroundColor: AppColors.surface,
+      surfaceTintColor: Colors.transparent,
+      headerBackgroundColor: Colors.transparent,
+      headerForegroundColor: AppColors.text,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
     ),
-    enabledBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(18),
-      borderSide: BorderSide(color: Colors.white.withValues(alpha: .10)),
+    timePickerTheme: TimePickerThemeData(
+      backgroundColor: AppColors.surface,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
     ),
-    focusedBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(18),
-      borderSide: const BorderSide(color: AppColors.red, width: 1.1),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: Colors.white.withValues(alpha: .06),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      border: fieldBorder,
+      enabledBorder: fieldBorder,
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16),
+        borderSide: const BorderSide(color: AppColors.accent, width: 1.2),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16),
+        borderSide: const BorderSide(color: AppColors.red, width: 1),
+      ),
+      labelStyle: const TextStyle(color: AppColors.muted),
+      floatingLabelStyle: const TextStyle(color: AppColors.accentBright),
+      hintStyle: TextStyle(color: AppColors.muted.withValues(alpha: .7)),
     ),
-    labelStyle: const TextStyle(color: AppColors.muted),
-    floatingLabelStyle: const TextStyle(color: AppColors.muted),
-    hintStyle: TextStyle(color: AppColors.muted.withValues(alpha: .7)),
-  ),
-  progressIndicatorTheme: const ProgressIndicatorThemeData(
-    color: AppColors.red,
-  ),
-);
+    progressIndicatorTheme: const ProgressIndicatorThemeData(
+      color: AppColors.accent,
+      linearTrackColor: Color(0x14FFFFFF),
+    ),
+  );
+}
